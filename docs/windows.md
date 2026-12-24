@@ -3,59 +3,66 @@
 This puts a card on your Discord profile that shows whether Claude Code is working. You don't need to know how to code. It takes about five minutes, and you do it once.
 
 <p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../windows/pictures/home-working-dark.png"><img src="../windows/pictures/home-working-light.png" width="300" alt="The Claude Presence window. It shows the card, which says: Claude is working"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../windows/pictures/window-working-dark.png"><img src="../windows/pictures/window-working-light.png" width="300" alt="The Claude Presence window. It shows the card, which says: Claude is working"></picture>
 </p>
 
 > [!NOTE]
 > The Windows version is new. It was tested on GitHub's Windows computers with the real Claude Code and a pretend Discord. It has not been tried on many people's own PCs yet. If something is odd, [please tell us](https://github.com/KitoCodes/claude-presence/issues).
 
+- [Let Claude do it](#let-claude-do-it)
 - [What you need](#what-you-need)
-- [Or let Claude do it](#or-let-claude-do-it)
-- [1. Download it](#1-download-it)
-- [2. Open it](#2-open-it)
-- [3. Type your name](#3-type-your-name)
-- [4. Make a name tag on Discord](#4-make-a-name-tag-on-discord)
-- [5. Turn it on](#5-turn-it-on)
-- [6. See your card](#6-see-your-card)
+- [1. Download](#1-download)
+- [2. Open it the first time](#2-open-it-the-first-time)
+- [3. Set it up](#3-set-it-up)
+- [4. See your card](#4-see-your-card)
 - [Every day](#every-day)
 - [If something goes wrong](#if-something-goes-wrong)
 - [Get a newer version](#get-a-newer-version)
 - [Remove it](#remove-it)
 - [What it does on your PC](#what-it-does-on-your-pc)
 
-## What you need
+## Let Claude do it
 
-- A PC with Windows 11, or Windows 10 version 1903 or later. There is nothing else to install.
-- The Discord app on that PC. Discord in a browser can't show the card.
-- Claude Code on that PC, in the Claude app or in a terminal.
-- A Discord account.
+Two ways to install: let Claude do it, or follow the steps below yourself. Both end the same.
 
-## Or let Claude do it
-
-Claude Code can do the downloading for you. You still sign in to Discord yourself. Paste this into Claude Code on your PC:
+1. Open Claude Code on your PC. In the Claude app, that's the **Code** tab. In a terminal, type `claude`.
+2. Copy this whole message, paste it in, and send it.
 
 ```text
-Set up Claude Presence on this Windows PC for me. Go one step at a time and use easy words.
+Install Claude Presence on this Windows PC for me. It's a free app that shows on my Discord profile when Claude is working: https://github.com/KitoCodes/claude-presence
+I'm new to this, so use short, simple words.
 
-1. Read https://github.com/KitoCodes/claude-presence/blob/main/docs/windows.md first.
-2. Download Claude-Presence.exe from the newest release at
-   https://github.com/KitoCodes/claude-presence/releases/latest
-   and put it in a new folder called "Claude Presence" inside my Documents folder.
-3. Open it. If Windows shows a warning, stop and let me decide. Don't turn off any protection.
-4. Tell me what to click on Discord's developer page to get my Application ID.
-   I sign in and accept the terms myself. Never ask me for a token, a secret or a password.
-5. Tell me what to type in the Claude Presence window, then help me check that the card is on.
+1. Check that this PC has Windows 10 or 11 and the Discord app. If not, stop and tell me.
+2. Read https://raw.githubusercontent.com/KitoCodes/claude-presence/main/docs/windows.md so you know the steps.
+3. Tell me in one or two lines what you are about to do, and wait for my OK.
+4. Download Claude-Presence.exe only from https://github.com/KitoCodes/claude-presence/releases/latest. If it isn't there, stop and tell me.
+5. Put it in a new folder called "Claude Presence" inside my Documents folder. If a copy is already on this PC, ask me before you replace it.
+6. Open it. If Windows stops it, don't work around that. Show me what to press, as the tutorial explains.
+7. Open https://discord.com/developers/applications for me and guide me while I sign in, read the terms and make my free application. I do those parts myself. I only need the Application ID, which is a public number. Never ask me for a token, a secret or my password.
+8. Help me put the number and my name into the app and turn on "Show my card on Discord". Then check that it says the card is on.
+
+Don't use administrator rights, change security settings, or install anything else. If a step fails, stop and tell me what you saw.
 ```
 
-Would you rather do it yourself? Start here:
+Claude tells you its plan and waits for your OK. You still sign in to Discord, read its terms and make the free application yourself.
 
-## 1. Download it
+## What you need
 
-1. Open the [newest release](https://github.com/KitoCodes/claude-presence/releases/latest).
-2. Under **Assets**, press **Claude-Presence.exe**.
-3. Move the file from Downloads to a place where it can stay, such as a new folder in Documents. There is no installer. This one file is the whole app.
+- **A PC with Windows 11**, or Windows 10 version 1903 or later. There is nothing else to install.
+- **The Discord app on that PC**, and a Discord account. Discord in a browser can't show the card.
+- **Claude Code on that PC.** In the Claude app, it is the **Code** tab. If you use `claude` in a terminal, that works too.
 
-## 2. Open it
+## 1. Download
+
+1. Press **[Download Claude Presence for Windows](https://github.com/KitoCodes/claude-presence/releases/latest/download/Claude-Presence.exe)**.
+
+   **You should see** a file called `Claude-Presence.exe`, usually in your Downloads folder.
+
+2. Move that file to a place where it can stay, such as a new folder in Documents.
+
+There is no installer. This one file is the whole app.
+
+## 2. Open it the first time
 
 Double-click **Claude-Presence.exe**.
 
@@ -64,51 +71,62 @@ Windows may show a blue box that says **Windows protected your PC**. It does tha
 1. Press **More info**.
 2. Press **Run anyway**.
 
+   **You should see** a window that says **Welcome to Claude Presence**.
+
 If you'd rather not, press **Don't run** and delete the file. Nothing has changed on your PC.
 
-## 3. Type your name
+## 3. Set it up
+
+The welcome has four short pages. Press **Continue** to go on.
+
+### Your name
+
+Type the name your friends know you by. It has 1 to 40 letters. The picture shows how it looks on the card.
 
 <p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../windows/pictures/setup-1-dark.png"><img src="../windows/pictures/setup-1-light.png" width="300" alt="Step 1 of 3. It asks: What's your name?"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../windows/pictures/welcome-name-dark.png"><img src="../windows/pictures/welcome-name-light.png" width="380" alt="The welcome asks for your name and shows it on the card"></picture>
 </p>
 
-Friends see this name on the card, so use one you're happy to share. It can have up to 40 letters. Then press **Next**.
+### Your number from Discord
 
-## 4. Make a name tag on Discord
+Discord wants to know who is talking to it, so your card needs its own free number. Discord calls it an **Application ID**.
 
 <p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../windows/pictures/setup-2-dark.png"><img src="../windows/pictures/setup-2-light.png" width="300" alt="Step 2 of 3. It lists what to do on Discord's page, with a box for the Application ID"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../windows/pictures/welcome-id-dark.png"><img src="../windows/pictures/welcome-id-light.png" width="380" alt="The welcome shows the four steps to get the Application ID, with a place to paste it"></picture>
 </p>
 
-Discord wants to know who is talking to it, so your card needs its own free number.
-
-1. Press **Open the Discord page** and sign in.
+1. Press **Open Discord's page**, and sign in.
 2. Press **New Application**.
 3. Give it a name, such as `My AI`. Discord refuses names with "Claude" in them. That's fine, because the card still says Claude.
 4. Read Discord's terms, tick the box if you agree, and press **Create**. Discord may ask you to show you're a person.
 5. Find **Application ID** and press **Copy**.
-6. Go back to Claude Presence, click in the box, and press Ctrl and V together to paste. Then press **Next**.
+6. Go back to the welcome, click in the box, and paste. To paste, hold Ctrl and press V.
 
-**You should have** a long number, 17 to 20 digits. It's public, so it's safe to paste.
+**You should see** a long number, 17 to 20 digits, and **Continue** turns bright orange.
 
 > [!IMPORTANT]
-> Claude Presence never needs a token, a secret or your password. Don't give those to anyone.
+> The Application ID is public, so it's safe to paste. Claude Presence never needs a token, a secret or your password. Don't give those to anyone.
 
-## 5. Turn it on
+### The switch
 
-Leave **Open when I sign in** on if you never want to think about it again. Then press **Turn on the card**.
+Flip **Show my card on Discord**. If you want the card every day, also flip **Open when I sign in**.
 
-## 6. See your card
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../windows/pictures/welcome-on-dark.png"><img src="../windows/pictures/welcome-on-light.png" width="380" alt="The welcome says that your card is on"></picture>
+</p>
 
-1. Open the Discord app.
-2. Open Claude Code and ask it to do something.
-3. In Discord, click your own name at the bottom left.
+**You should see** the words **Your card is on**. If you see something else, the line under it says what to do. Then press **Done**.
 
-**You should see** a card called **Claude** that says what it's doing. It can take a few seconds. The Claude Presence window says **The card is on**.
+## 4. See your card
+
+1. Open Claude Code and ask it to do something.
+2. In the Discord app, click your own name at the bottom left.
+
+**You should see** a card called **Claude** that says what it's doing. It can take a few seconds.
 
 ## Every day
 
-There is nothing to press. You can close the window, and the card stays on.
+There is nothing to press. Claude Presence sits by the clock, in the system tray. If you don't see its orange icon, press the small **^** arrow there.
 
 | On the card | What it means |
 | --- | --- |
@@ -119,30 +137,42 @@ There is nothing to press. You can close the window, and the card stays on.
 
 Friends never see what you're working on. The card has no file names, project names, languages, commands or messages.
 
-**Where did it go?** It lives by the clock, in the system tray. If you don't see its orange icon, press the small **^** arrow there. Click the icon to open the window. Right-click it for these:
+| The small dot on the icon | What it means |
+| --- | --- |
+| **Green and full** | Your card is on. |
+| **A ring** | Friends see nothing right now. |
+| **An exclamation mark** | It needs you. Open the window to see why. |
 
-- **Show the card** turns the card on or off.
-- **Quit** takes the card away and closes the app.
+Click the icon to open the window. Right-click it to switch the card off or on, or to quit. Closing the window doesn't quit. **Quit** takes your card away.
 
-To change your name, your number or the colours, open the window and change them there. They save by themselves.
+### Change something
+
+Click the icon by the clock.
+
+- **Your name** and **Application ID**: type a new one. It's used about a second after you stop typing.
+- **Your own logo**: paste a link to a picture that starts with `https://`. Leave it empty for the usual one. The window always shows the usual one, because Claude Presence doesn't go online.
+- **Open when I sign in**: your card is there every time you start your PC.
+- **Light or dark**: changes this window, not your card.
 
 ## If something goes wrong
 
-The window always says what is happening, in plain words.
+The window always says what is happening, and what to do.
 
 <p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="../windows/pictures/home-discord-closed-dark.png"><img src="../windows/pictures/home-discord-closed-light.png" width="300" alt="The window says: Discord isn't open. Open the Discord app on this PC."></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="../windows/pictures/window-discordclosed-dark.png"><img src="../windows/pictures/window-discordclosed-light.png" width="300" alt="The window says: Discord isn't open. Open the Discord app on this PC."></picture>
 </p>
 
 | What you see | What to do |
 | --- | --- |
+| **Almost ready** | Your name or your number is missing. Fill them in. |
 | **Discord isn't open** | Open the Discord app and wait a few seconds. Discord in a browser doesn't count. |
-| **Discord doesn't know that number** | You copied a different number. Copy the **Application ID** from step 4 and paste it again. |
-| **Claude Code isn't open** | Open it and wait a few seconds. |
-| **Discord didn't let this app in** | Discord may be running as administrator. Quit it, then open it the normal way. |
-| **Discord refused the card** | Read what Discord said under it. [Tell us](https://github.com/KitoCodes/claude-presence/issues) if it makes no sense. |
-| **The card is off** | Turn on the switch next to those words. |
-| It says the card is on, but you can't see it | In Discord's settings, turn on sharing your activity. Also check that you aren't set to Invisible. |
+| **Discord doesn't know that number** | You copied a different number. Copy the **Application ID** again, as in [step 3](#your-number-from-discord). |
+| **Discord isn't answering** | It keeps trying. If this stays, quit Discord and open it again. |
+| **Claude Code isn't open** | Open it and wait a few seconds. A terminal chat that has been quiet for an hour counts as closed. |
+| **I can't see what Claude is doing** | It keeps trying. If this stays, quit Claude Presence and open it again. |
+| **Discord didn't let me in** | Discord may be running as administrator. Quit it, then open it the normal way. |
+| **Discord didn't take the card** | Check the link under **Your own logo**, or clear it. Then switch the card off and on. |
+| **Your card is on**, but you can't see it | In Discord's settings, turn on sharing your activity. Also check that you aren't set to Invisible. |
 | It always says Claude is waiting | It only sees Claude Code on this PC. Normal Claude chats, chats on the web or your phone, and Claude Code inside WSL don't count as working. |
 | It doesn't open when you sign in | Turn on **Open when I sign in**. Did you move the file? Open it once from its new place. |
 | Windows says **Smart App Control** blocked it | That box has no "Run anyway". Turning Smart App Control off makes your whole PC less safe, so we don't suggest it. For now, Claude Presence can't run there. |
@@ -152,8 +182,8 @@ Still stuck? [Ask for help](https://github.com/KitoCodes/claude-presence/issues)
 ## Get a newer version
 
 1. Right-click the icon by the clock and choose **Quit**.
-2. Do step 1 again, and let the new file replace the old one.
-3. Open it. Your name and number are still there.
+2. [Download it again](https://github.com/KitoCodes/claude-presence/releases/latest/download/Claude-Presence.exe), and let the new file replace the old one.
+3. Open it. Windows may ask again, as in [step 2](#2-open-it-the-first-time). Your name and number are still there.
 
 ## Remove it
 

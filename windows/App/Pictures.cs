@@ -41,7 +41,7 @@ internal static class Pictures
             mistakes.GuideButton.IsChecked = true;
             Page("window-mistakes-and-guide", mistakes);
 
-            var welcome = new WelcomeView(DeskWith(new Settings { Look = look }, new Status(State.ClaudeClosed)), () => { });
+            var welcome = new WelcomeView(DeskWith(new Settings { Look = look }, new Status(State.Off)), () => { });
             Page("welcome-hello", welcome);
             welcome.Go(1);
             Page("welcome-name-empty", welcome);
