@@ -1,0 +1,85 @@
+# Uses the real window like a person (or a screen reader) would: the setup, the switch, closing it, and quitting.
+#   powershell -File windows/Tests/click-through.ps1 <path to Claude-Presence.exe> <folder for screenshots>
+param([string]$Exe, [string]$Pictures)
+$ErrorActionPreference = 'Stop'
+Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, System.Windows.Forms, System.Drawing
+$Exe = (Resolve-Path $Exe).Path
+New-Item -ItemType Directory -Force $Pictures | Out-Null
+$settings = Join-Path $env:APPDATA 'Claude Presence\settings.json'
+$run = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
+if (Test-Path $settings) { Remove-Item $settings }
+
+function Until([string]$What, [scriptblock]$Check) {
+  for ($i = 0; $i -lt 150; $i++) {
+    $found = & $Check
+    if ($found) { Write-Host "ok    $What"; return $found }
+    Start-Sleep -Milliseconds 200
+  }
+  Snap 'failed'
+  throw "Never happened: $What"
+}
+function Snap([string]$Name) {
+  $screen = [System.Windows.Forms.SystemInformation]::VirtualScreen
+  $bitmap = New-Object System.Drawing.Bitmap $screen.Width, $screen.Height
+  $pen = [System.Drawing.Graphics]::FromImage($bitmap)
+  $pen.CopyFromScreen($screen.Location, [System.Drawing.Point]::Empty, $screen.Size)
+  $bitmap.Save((Join-Path $Pictures "screen-$Name.png"))
+}
+$ae = [System.Windows.Automation.AutomationElement]
+function Named([string]$Name, $Kind) {
+  $isName = New-Object System.Windows.Automation.PropertyCondition ($ae::NameProperty), $Name
+  $isKind = New-Object System.Windows.Automation.PropertyCondition ($ae::ControlTypeProperty), $Kind
+  $both = New-Object System.Windows.Automation.AndCondition $isName, $isKind
+  $script:window.FindAll('Descendants', $both) | Where-Object { -not $_.Current.IsOffscreen } | Select-Object -First 1
+}
+$button = [System.Windows.Automation.ControlType]::Button
+$edit = [System.Windows.Automation.ControlType]::Edit
+$text = [System.Windows.Automation.ControlType]::Text
+function Press([string]$Name) { (Until "found the button '$Name'" { Named $Name $button }).GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke() }
+function Fill([string]$Name, [string]$Value) { (Until "found the box '$Name'" { Named $Name $edit }).GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue($Value) }
+function Flip([string]$Name) { (Until "found the switch '$Name'" { Named $Name $button }).GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle() }
+function Saved { if (Test-Path $settings) { Get-Content $settings -Raw | ConvertFrom-Json } }
+
+$app = Start-Process $Exe -PassThru
+try {
+  $script:window = Until 'the window opened' {
+    $title = New-Object System.Windows.Automation.PropertyCondition ($ae::NameProperty), 'Claude Presence'
+    $mine = New-Object System.Windows.Automation.PropertyCondition ($ae::ProcessIdProperty), $app.Id
+    $ae::RootElement.FindFirst('Children', (New-Object System.Windows.Automation.AndCondition $title, $mine))
+  }
+  Press 'Next'
+  Until 'an empty name is explained' { Named 'A name has 1 to 40 letters.' $text } | Out-Null
+  Fill 'Your name' 'Ana'
+  Snap 'setup'
+  Press 'Next'
+  Fill 'Application ID' '1234'
+  Press 'Next'
+  Until 'a short number is explained' { Named 'An Application ID has 17 to 20 digits. This one has 4.' $text } | Out-Null
+  Fill 'Application ID' ' 123456789012345678 '
+  Press 'Next'
+  Press 'Turn on the card'
+  Until 'it says that Discord is closed' { Named "Discord isn't open" $text } | Out-Null
+  $now = Until 'the choices were saved' { Saved }
+  if ($now.name -ne 'Ana' -or $now.applicationId -ne '123456789012345678' -or -not $now.on) { throw "Saved the wrong thing: $now" }
+  $line = (Get-ItemProperty $run).'Claude Presence'
+  if ($line -ne "`"$Exe`" --quiet") { throw "Wrong sign-in line: $line" }
+  Snap 'home'
+
+  Flip 'Open when I sign in'
+  Until 'it no longer opens at sign-in' { -not (Get-ItemProperty $run).'Claude Presence' } | Out-Null
+  Flip 'Show the card'
+  Until 'the card is off' { Named 'The card is off' $text } | Out-Null
+  Fill 'Your name' 'Bo'
+  Until 'the new name was saved' { (Saved).name -eq 'Bo' } | Out-Null
+
+  $script:window.GetCurrentPattern([System.Windows.Automation.WindowPattern]::Pattern).Close()
+  Until 'closing was remembered' { (Saved).knowsAboutTray } | Out-Null
+  Start-Sleep 1
+  Snap 'tray'
+  if ($app.HasExited) { throw 'Closing the window quit the app' }
+  $quit = Start-Process $Exe '--quit' -PassThru -Wait
+  if ($quit.ExitCode -ne 0) { throw 'It did not quit' }
+  Until 'it quit' { $app.HasExited } | Out-Null
+} finally {
+  if (-not $app.HasExited) { $app.Kill() }
+}

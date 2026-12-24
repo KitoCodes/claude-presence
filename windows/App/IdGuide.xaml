@@ -1,0 +1,29 @@
+<UserControl x:Class="ClaudePresence.IdGuide"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Focusable="False">
+  <StackPanel>
+    <Button x:Name="OpenPage" Style="{StaticResource SideButton}" Content="_Open the Discord page" Click="OpenPageClicked" Margin="0,4,0,12"
+            ToolTip="https://discord.com/developers/applications" />
+    <Grid>
+      <Grid.ColumnDefinitions><ColumnDefinition Width="24" /><ColumnDefinition /></Grid.ColumnDefinitions>
+      <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+      <Grid.Resources>
+        <Style TargetType="TextBlock" BasedOn="{StaticResource Text}">
+          <Setter Property="Margin" Value="0,0,0,8" />
+          <Setter Property="FontSize" Value="13" />
+          <Setter Property="LineHeight" Value="18" />
+        </Style>
+      </Grid.Resources>
+      <TextBlock Text="1" FontWeight="Bold" />
+      <TextBlock Grid.Column="1">Sign in and press <Bold>New Application</Bold>.</TextBlock>
+      <TextBlock Grid.Row="1" Text="2" FontWeight="Bold" />
+      <TextBlock Grid.Row="1" Grid.Column="1">Name it something like <Bold>My AI</Bold>. Discord refuses names with "Claude" in them, but the card still says Claude.</TextBlock>
+      <TextBlock Grid.Row="2" Text="3" FontWeight="Bold" />
+      <TextBlock Grid.Row="2" Grid.Column="1">Read Discord's terms, and press <Bold>Create</Bold> if you agree.</TextBlock>
+      <TextBlock Grid.Row="3" Text="4" FontWeight="Bold" />
+      <TextBlock Grid.Row="3" Grid.Column="1">Find <Bold>Application ID</Bold>, press <Bold>Copy</Bold>, and paste it here.</TextBlock>
+    </Grid>
+    <TextBlock x:Name="Problem" Style="{StaticResource Wrong}" />
+  </StackPanel>
+</UserControl>
