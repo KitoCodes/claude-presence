@@ -1,6 +1,6 @@
 ---
 name: Idea
-about: Something that would make the parrot better
+about: Something that would make the card better
 labels: enhancement
 ---
 

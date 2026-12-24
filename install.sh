@@ -1,42 +1,42 @@
 #!/bin/bash
 # Turn the card on, now and at every login:
-#   ./install.sh <Discord application ID> [--name <your name>] [--detailed]
+#   ./install.sh <Discord application ID> [--name <your name>] [--detailed] [--logo <https link>]
 # Turn it off, and keep it off:
 #   ./install.sh off
 set -euo pipefail
-label=ge.kito.chatty-parrot
+label=ge.kito.claude-presence
 service="gui/$UID/$label"
-folder="$HOME/Library/Application Support/Chatty Parrot"
+folder="$HOME/Library/Application Support/Claude Presence"
 plist="$HOME/Library/LaunchAgents/$label.plist"
-log="$HOME/Library/Logs/chatty-parrot.log"
+log="$HOME/Library/Logs/claude-presence.log"
 
 fail() { echo "$1" >&2; exit 1; }
 stop() {
   launchctl bootout "$service" 2>/dev/null || true
   for _ in {1..50}; do launchctl print "$service" >/dev/null 2>&1 || return 0; sleep 0.1; done
-  fail "The old parrot did not stop."
+  fail "The old version did not stop."
 }
 xml() { printf '%s' "$1" | sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g'; }
 
 if [[ "${1:-}" == off ]]; then
   stop
   launchctl disable "$service"
-  echo "The parrot is quiet."
+  echo "The card is off."
   exit
 fi
 
-usage="Usage: ./install.sh <Discord application ID> [--name <your name>] [--detailed], or ./install.sh off"
+usage="Usage: ./install.sh <Discord application ID> [--name <your name>] [--detailed] [--logo <https link>], or ./install.sh off"
 [[ "${1:-}" =~ ^[0-9]{17,20}$ ]] || fail "$usage"
 arguments=("$1"); shift
 while (( $# )); do
   case "$1" in
     --detailed) arguments+=(--detailed); shift ;;
-    --name) [[ -n "${2:-}" ]] || fail "$usage"; arguments+=("--name=$2"); shift 2 ;;
+    --name|--logo) [[ -n "${2:-}" ]] || fail "$usage"; arguments+=("$1=$2"); shift 2 ;;
     *) fail "$usage" ;;
   esac
 done
-node=$(command -v node) || fail "Chatty Parrot needs Node.js 20 or later: https://nodejs.org"
-(( $("$node" -p 'process.versions.node.split(".")[0]') >= 20 )) || fail "Chatty Parrot needs Node.js 20 or later."
+node=$(command -v node) || fail "Claude Presence needs Node.js 20 or later: https://nodejs.org"
+(( $("$node" -p 'process.versions.node.split(".")[0]') >= 20 )) || fail "Claude Presence needs Node.js 20 or later."
 
 # macOS can stop background programs from reading folders like the Desktop, so the running copy lives in Library.
 mkdir -p "$folder" "$HOME/Library/LaunchAgents" "$HOME/Library/Logs"
@@ -62,4 +62,4 @@ plutil -lint -s "$plist"
 stop
 launchctl enable "$service"
 launchctl bootstrap "gui/$UID" "$plist"
-echo "The parrot is talking. Open Claude and Discord, then look at your profile."
+echo "The card is on. Open Claude and Discord, then look at your profile."

@@ -1,24 +1,43 @@
-// Detailed mode: reads the end of a working chat to learn the kind of work and the model.
+// Detailed mode: reads the end of a working chat to learn the kind of work, the language and the model.
 // Only the fixed words below and a model name ever leave this file, never anything from the chat.
 import { open } from 'node:fs/promises';
 import { homedir } from 'node:os';
-import { join } from 'node:path';
+import { extname, join } from 'node:path';
 
 const PROJECTS = join(homedir(), '.claude', 'projects');
 const TAIL_BYTES = 2 * 1024 * 1024; // One pasted picture can fill several hundred kilobytes.
+const THINKING = { doing: 'Thinking', picture: 'thinking' };
 
 const WORK = [
-  [/^(Edit|MultiEdit|Write|NotebookEdit)$/, 'Editing files'],
-  [/^(Read|Grep|Glob|LS)$/, 'Reading files'],
-  [/^(Bash|BashOutput|Monitor)$/, 'Running commands'],
-  [/^(Agent|Task|Workflow|SendMessage)$/, 'Directing helpers'],
-  [/^(WebSearch|WebFetch)$|^mcp__.*search/i, 'Looking things up'],
-  [/^mcp__.*(browser|chrome)/i, 'Using a browser'],
-  [/^mcp__computer-use/, 'Using the Mac'],
+  [/^(Edit|MultiEdit|Write|NotebookEdit)$/, 'Editing files', 'editing', 'Editing'],
+  [/^(Read|Grep|Glob|LS)$/, 'Reading files', 'reading', 'Reading'],
+  [/^(Bash|BashOutput|Monitor)$/, 'Running commands', 'commands'],
+  [/^(Agent|Task|Workflow|SendMessage)$/, 'Directing helpers', 'helpers'],
+  [/^(WebSearch|WebFetch)$|^mcp__.*search/i, 'Looking things up', 'searching'],
+  [/^mcp__.*(browser|chrome)/i, 'Using a browser', 'browser'],
+  [/^mcp__computer-use/, 'Using the Mac', 'mac'],
 ];
 
-export function kindOfWork(tool) {
-  return WORK.find(([pattern]) => pattern.test(tool))?.[1];
+/** File endings to a language's name and its picture in docs/card. */
+const LANGUAGES = new Map(Object.entries({
+  js: ['JavaScript', 'js'], mjs: ['JavaScript', 'js'], cjs: ['JavaScript', 'js'], jsx: ['React', 'react'], tsx: ['React', 'react'],
+  ts: ['TypeScript', 'ts'], py: ['Python', 'py'], ipynb: ['a notebook', 'py'], swift: ['Swift', 'swift'], html: ['HTML', 'html'],
+  css: ['CSS', 'css'], scss: ['CSS', 'css'], json: ['JSON', 'json'], yml: ['YAML', 'yaml'], yaml: ['YAML', 'yaml'], md: ['Markdown', 'md'],
+  sh: ['a shell script', 'sh'], zsh: ['a shell script', 'sh'], java: ['Java', 'java'], kt: ['Kotlin', 'kt'], cs: ['C#', 'cs'], c: ['C', 'c'],
+  h: ['C', 'c'], cpp: ['C++', 'cpp'], hpp: ['C++', 'cpp'], go: ['Go', 'go'], rs: ['Rust', 'rs'], lua: ['Lua', 'lua'], luau: ['Luau', 'lua'],
+  rb: ['Ruby', 'rb'], php: ['PHP', 'php'], sql: ['SQL', 'sql'],
+}));
+
+export const pictures = [...new Set([THINKING.picture, ...WORK.map(([, , picture]) => picture), ...[...LANGUAGES.values()].map(([, picture]) => picture)])];
+
+/** Turns a tool into words and a picture, or undefined for a tool that says nothing about the work. */
+export function kindOfWork({ name, input }) {
+  const found = WORK.find(([pattern]) => pattern.test(name));
+  if (!found) return undefined;
+  const [, doing, picture, verb] = found;
+  const path = input?.file_path ?? input?.notebook_path;
+  const language = verb && typeof path === 'string' && LANGUAGES.get(extname(path).slice(1).toLowerCase());
+  return language ? { doing: `${verb} ${language[0]}`, picture: language[1] } : { doing, picture };
 }
 
 /** 'claude-opus-5-6' becomes 'Opus 5.6'. Anything that isn't a Claude model gives undefined. */
@@ -29,7 +48,7 @@ export function modelName(id) {
 
 /** Reads chat lines from the newest back to the last thing the person asked. */
 export function describe(text) {
-  let doing, model;
+  let work, model;
   for (const line of text.split('\n').reverse()) {
     let entry;
     try {
@@ -42,13 +61,13 @@ export function describe(text) {
     if (entry.type === 'assistant') {
       model ??= modelName(entry.message.model);
       const tools = Array.isArray(content) ? content.filter((block) => block.type === 'tool_use') : [];
-      for (const tool of tools.reverse()) doing ??= kindOfWork(tool.name);
+      for (const tool of tools.reverse()) work ??= kindOfWork(tool);
     } else if (entry.type === 'user' && !(Array.isArray(content) && content.some((block) => block.type === 'tool_result'))) {
-      doing ??= 'Thinking'; // Older work belongs to an earlier question.
+      work ??= THINKING; // Older work belongs to an earlier question.
     }
-    if (doing && model) break;
+    if (work && model) break;
   }
-  return { doing: doing ?? 'Thinking', model };
+  return { ...(work ?? THINKING), model };
 }
 
 export async function readDetails({ sessionId, cwd }) {

@@ -5,9 +5,10 @@ import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { firstLine, secondLine } from '../src/card.mjs';
+import { existsSync } from 'node:fs';
+import { makeCard } from '../src/card.mjs';
 import { look, parseProcesses } from '../src/claude.mjs';
-import { describe, kindOfWork, modelName } from '../src/details.mjs';
+import { describe, kindOfWork, modelName, pictures } from '../src/details.mjs';
 import { connectToDiscord, decode, encode } from '../src/discord.mjs';
 
 const NOW = Date.parse('Wed Dec 23 12:00:00 2026 UTC');
@@ -54,20 +55,30 @@ test('the newest working chat comes first, and only a fresh question counts', ()
   assert.equal(see(session('waiting', 5)).hasQuestion, true);
   assert.equal(see(session('waiting', 90)).hasQuestion, false);
 });
+const words = (claude, options) => makeCard({ busy: [], hasQuestion: false, ...claude }, options);
+const picture = (card) => card.assets.large_image.split('/').at(-1);
 test('the card uses your name when you give one', () => {
-  assert.equal(firstLine({ mood: 'waiting' }, 'Ana'), 'Claude is waiting for Ana');
-  assert.equal(firstLine({ mood: 'waiting' }), 'Claude is waiting for its human');
-  assert.equal(firstLine({ mood: 'swarming' }, 'Ana'), 'Ana is swarming agents in Claude');
-  assert.equal(firstLine({ mood: 'swarming' }), 'Swarming agents in Claude');
+  assert.equal(words({ mood: 'waiting' }, { name: 'Ana' }).details, 'Claude is waiting for Ana');
+  assert.equal(words({ mood: 'waiting' }).details, 'Claude is waiting for its human');
+  assert.equal(words({ mood: 'swarming' }, { name: 'Ana' }).details, 'Ana is swarming agents in Claude');
+  assert.equal(words({ mood: 'swarming' }).details, 'Swarming agents in Claude');
 });
-test('the second line leaves out what it does not know', () => {
+test('detailed mode adds a line and a picture, and leaves out what it does not know', () => {
   const working = { mood: 'working', busy: [{}] };
-  assert.equal(secondLine(working, { doing: 'Editing files', model: 'Opus 5.6' }), 'Editing files · Opus 5.6');
-  assert.equal(secondLine(working, { doing: 'Thinking' }), 'Thinking');
-  assert.equal(secondLine(working, null), undefined);
-  assert.equal(secondLine({ mood: 'swarming', busy: [{}, {}, {}] }, null), '3 chats at once');
-  assert.equal(secondLine({ mood: 'waiting', busy: [], hasQuestion: true }), 'It has a question');
-  assert.equal(secondLine({ mood: 'waiting', busy: [], hasQuestion: false }), undefined);
+  const details = { doing: 'Editing Swift', picture: 'swift', model: 'Opus 5.6' };
+  const card = words(working, { detailed: true, details });
+  assert.deepEqual([card.state, picture(card)], ['Editing Swift · Opus 5.6', 'swift.png']);
+  const unknown = words(working, { detailed: true, details: null });
+  assert.deepEqual([unknown.state, picture(unknown)], [undefined, 'working.png']);
+  assert.equal(words({ mood: 'swarming', busy: [{}, {}, {}] }, { detailed: true }).state, '3 chats at once');
+  const question = words({ mood: 'waiting', hasQuestion: true }, { detailed: true });
+  assert.deepEqual([question.state, picture(question)], ['It has a question', 'question.png']);
+  assert.equal(words({ mood: 'waiting', hasQuestion: true }).state, undefined);
+});
+test('every picture the card can ask for exists', () => {
+  for (const name of [...pictures, 'working', 'waiting', 'swarming', 'question', 'logo']) {
+    assert.ok(existsSync(new URL(`../docs/card/${name}.png`, import.meta.url)), name);
+  }
 });
 test('model names are short, and strange ones are left out', () => {
   assert.equal(modelName('claude-opus-5-6'), 'Opus 5.6');
@@ -81,15 +92,17 @@ const used = (name, input = {}) => ({ type: 'assistant', message: { model: 'clau
 const answer = { type: 'user', message: { content: [{ type: 'tool_result', content: 'ok' }] } };
 const chat = (...entries) => describe(entries.map((entry) => JSON.stringify(entry)).join('\n'));
 test('says what the newest known tool does', () => {
-  assert.deepEqual(chat(asked('hi'), used('Read'), answer, used('Edit'), answer, used('TodoWrite')), { doing: 'Editing files', model: 'Opus 5.6' });
+  assert.deepEqual(chat(asked('hi'), used('Read'), answer, used('Edit'), answer, used('TodoWrite')), { doing: 'Editing files', picture: 'editing', model: 'Opus 5.6' });
   assert.equal(chat(used('Edit'), answer, asked('something new')).doing, 'Thinking');
   assert.equal(chat({ ...used('Edit'), isSidechain: true }).doing, 'Thinking');
   assert.equal(describe('cut off"}\n' + JSON.stringify(used('Bash')) + '\n{"half').doing, 'Running commands');
-  assert.deepEqual(describe('null\n7\n'), { doing: 'Thinking', model: undefined });
-  assert.equal(kindOfWork('mcp__Claude_Browser__navigate'), 'Using a browser');
+  assert.deepEqual(describe('null\n7\n'), { doing: 'Thinking', picture: 'thinking', model: undefined });
+  assert.equal(kindOfWork({ name: 'mcp__Claude_Browser__navigate' }).doing, 'Using a browser');
+  assert.deepEqual(kindOfWork({ name: 'Read', input: { file_path: '/a/App.TSX' } }), { doing: 'Reading React', picture: 'react' });
+  assert.equal(kindOfWork({ name: 'Edit', input: { file_path: '/a/notes.constructor' } }).doing, 'Editing files');
 });
 test('nothing written in a chat can reach the card', () => {
-  const seen = JSON.stringify(chat(asked('SECRET'), used('Bash', { command: 'SECRET' }), used('mcp__SECRET__SECRET', { file: 'SECRET' })));
+  const seen = JSON.stringify(chat(asked('SECRET'), used('Edit', { file_path: '/SECRET/SECRET.SECRET' }), used('Bash', { command: 'SECRET' }), used('mcp__SECRET__SECRET', { file: 'SECRET' })));
   assert.ok(!seen.includes('SECRET'));
 });
 

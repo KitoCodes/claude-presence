@@ -1,13 +1,13 @@
 # Design brief
 
-The brief Chatty Parrot was built from. Use it when changing how it works or looks.
+The brief Claude Presence was built from. Use it when changing how it works or looks.
 
 ```text
 <context>
-Chatty Parrot is a small background helper for macOS, in plain Node.js with no
+Claude Presence is a small background helper for macOS, in plain Node.js with no
 dependencies. It shows what Claude Code is doing on the owner's Discord profile.
-It is the third in a family with Busy Bees and Pocket Claude: one friendly character,
-one job, everyday words.
+It should feel as familiar as the Discord Rich Presence extensions for VS Code, and share
+its plain words and page layout with Busy Bees and Pocket Claude.
 </context>
 
 <task>
@@ -17,15 +17,16 @@ seconds: "Is Claude working?" and "On what kind of thing?"
 
 <requirements>
 - Show one short line: working, waiting for the owner, or swarming (two or more busy chats).
-- In detailed mode, add one line: the kind of work and the model, or how many chats are busy.
+- In detailed mode, add one line: the kind of work, the language and the model, or how many
+  chats are busy. The big picture matches it. The small picture in the corner is the logo.
 - Detailed mode is off until the owner turns it on, because it reads the end of a chat.
 - Build every word on the card from a fixed list, a model name, a number and the owner's
   chosen name. NEVER show chat titles, folders, file names, commands or messages.
 - Everyone uses their own Discord application ID. NEVER put one in the code.
 - Come back by itself after a crash, a login, or Discord closing.
-- Mascot: a flat, round parrot with big eyes, no outlines and soft gradients, on violet.
-  Beak open means Claude is working. Beak shut and eyes up means it's your turn.
-- Write the page like its sisters: banner, three moods, install, good to know, how it knows.
+- Logo: a white terminal window with a coral prompt and a green online dot, on blue.
+- Pictures: one flat colour fade each, with a white drawing or the language's short name.
+- Write the page like its sisters: banner, three example cards, install, good to know, how it knows.
 </requirements>
 
 <scope>

@@ -25,8 +25,8 @@ Tools/pictures.sh
 
 ## Promises to keep
 
-- The parrot only reads. It never changes Claude's files.
+- It only reads. It never changes Claude's files.
 - It opens chats only in detailed mode.
-- Only fixed words, a model name, a number and the name you chose can reach the card. Never anything written in a chat.
+- Only fixed words, a model name, a number, and the name and logo you chose can reach the card. Never anything written in a chat.
 - It talks only to the Discord app on the same Mac.
 - When it can't tell, it says less. It never guesses.

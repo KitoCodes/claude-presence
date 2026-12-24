@@ -10,6 +10,6 @@ labels: bug
 
 **macOS version, and the output of `node --version` and `claude --version`:**
 
-**The last lines of `~/Library/Logs/chatty-parrot.log`:**
+**The last lines of `~/Library/Logs/claude-presence.log`:**
 
 Pictures of your profile can show your friends' names. Hide anything private first.
