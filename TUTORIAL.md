@@ -21,6 +21,10 @@ This page is for a Mac. **On Windows?** [Follow the Windows guide](docs/windows.
 - [Build it yourself](#build-it-yourself)
 - [Remove it](#remove-it)
 
+<p align="center">
+  <img src="docs/tutorial.webp" width="720" alt="A 30-second animation of installing Claude Presence on a Mac. The steps below say the same in words.">
+</p>
+
 ## Let Claude do it
 
 Two ways to install: let Claude do it, or follow the steps below yourself. Both end the same.
