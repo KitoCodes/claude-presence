@@ -1,0 +1,81 @@
+<UserControl x:Class="ClaudePresence.HomeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:ClaudePresence"
+             Focusable="False">
+  <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+    <StackPanel>
+      <Border x:Name="Band" Padding="28,14,28,18">
+        <StackPanel>
+          <TextBlock x:Name="Caption" FontSize="13" FontWeight="SemiBold" Foreground="White" Margin="0,0,0,9" />
+          <local:CardView x:Name="Preview" />
+          <TextBlock x:Name="OwnLogo" FontSize="13" Foreground="White" Margin="0,9,0,0" Text="On Discord, it has your own logo." />
+        </StackPanel>
+      </Border>
+
+      <StackPanel Margin="20,16,20,14">
+        <local:StatusRow x:Name="Now" Margin="0,0,0,14" />
+
+        <Border Style="{StaticResource BoxAround}" Margin="0,0,0,12">
+          <DockPanel>
+            <local:Switch x:Name="Power" DockPanel.Dock="Right" AutomationProperties.Name="Show my card on Discord" Checked="PowerTurned" Unchecked="PowerTurned" />
+            <TextBlock Style="{StaticResource Label}" Text="Show my card on Discord" VerticalAlignment="Center" />
+          </DockPanel>
+        </Border>
+
+        <Border Style="{StaticResource BoxAround}" Margin="0,0,0,12">
+          <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="112" /><ColumnDefinition /></Grid.ColumnDefinitions>
+            <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+            <Label Target="{Binding ElementName=NameBox}" Padding="0,8,0,0"><TextBlock Style="{StaticResource Text}" Text="Your name" /></Label>
+            <StackPanel Grid.Column="1" Margin="0,0,0,8">
+              <TextBox x:Name="NameBox" MaxLength="200" AutomationProperties.Name="Your name" TextChanged="Typed" LostKeyboardFocus="LeftBox" />
+              <TextBlock x:Name="NameProblem" Style="{StaticResource Wrong}" Margin="0,4,0,0" />
+            </StackPanel>
+            <Label Grid.Row="1" Target="{Binding ElementName=IdBox}" Padding="0,8,0,0"><TextBlock Style="{StaticResource Text}" Text="Application ID" /></Label>
+            <StackPanel Grid.Row="1" Grid.Column="1" Margin="0,0,0,2">
+              <TextBox x:Name="IdBox" MaxLength="200" AutomationProperties.Name="Application ID" TextChanged="Typed" LostKeyboardFocus="LeftBox" />
+              <TextBlock x:Name="IdProblem" Style="{StaticResource Wrong}" Margin="0,4,0,0" />
+              <ToggleButton x:Name="GuideButton" Style="{StaticResource LinkToggle}" Content="Where do I find this?" Checked="GuideTurned" Unchecked="GuideTurned" />
+            </StackPanel>
+            <local:IdGuide x:Name="Guide" Grid.Row="2" Grid.ColumnSpan="2" Visibility="Collapsed" Margin="0,6,0,12" />
+            <Label Grid.Row="3" Target="{Binding ElementName=LogoBox}" Padding="0,8,0,0"><TextBlock Style="{StaticResource Text}" Text="Your own logo" /></Label>
+            <StackPanel Grid.Row="3" Grid.Column="1">
+              <Grid>
+                <TextBox x:Name="LogoBox" MaxLength="1000" AutomationProperties.Name="Your own logo" AutomationProperties.HelpText="A link that starts with https://. Can be empty." TextChanged="Typed" LostKeyboardFocus="LeftBox" />
+                <TextBlock x:Name="LogoExample" Style="{StaticResource Hint}" Text="https://… (can be empty)" IsHitTestVisible="False" VerticalAlignment="Center" Margin="13,0,0,0" />
+              </Grid>
+              <TextBlock x:Name="LogoProblem" Style="{StaticResource Wrong}" Margin="0,4,0,0" />
+            </StackPanel>
+          </Grid>
+        </Border>
+
+        <Border Style="{StaticResource BoxAround}">
+          <StackPanel>
+            <DockPanel>
+              <local:Switch x:Name="SignIn" DockPanel.Dock="Right" AutomationProperties.Name="Open when I sign in" Checked="SignInTurned" Unchecked="SignInTurned" />
+              <TextBlock Style="{StaticResource Text}" Text="Open when I sign in" VerticalAlignment="Center" />
+            </DockPanel>
+            <Rectangle Height="1" Fill="{DynamicResource Line}" Margin="0,10" />
+            <DockPanel>
+              <Border DockPanel.Dock="Right" Background="{DynamicResource Line}" CornerRadius="9" Padding="2">
+                <StackPanel Orientation="Horizontal">
+                  <RadioButton x:Name="SystemLook" GroupName="Look" Style="{StaticResource Segment}" Content="Same as Windows" Checked="LookPicked" />
+                  <RadioButton x:Name="LightLook" GroupName="Look" Style="{StaticResource Segment}" Content="Light" Checked="LookPicked" />
+                  <RadioButton x:Name="DarkLook" GroupName="Look" Style="{StaticResource Segment}" Content="Dark" Checked="LookPicked" />
+                </StackPanel>
+              </Border>
+              <TextBlock Style="{StaticResource Text}" Text="Light or dark" VerticalAlignment="Center" />
+            </DockPanel>
+          </StackPanel>
+        </Border>
+        <TextBlock x:Name="Problem" Style="{StaticResource Wrong}" Margin="0,10,0,0" />
+
+        <DockPanel Margin="0,12,0,0">
+          <Button DockPanel.Dock="Right" Style="{StaticResource SideButton}" MinHeight="32" Padding="16,0" Content="Quit" ToolTip="Takes your card away too" Click="QuitClicked" />
+          <TextBlock Style="{StaticResource Hint}" Text="Friends never see what you're working on." VerticalAlignment="Center" />
+        </DockPanel>
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

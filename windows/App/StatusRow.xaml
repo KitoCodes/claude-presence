@@ -1,0 +1,15 @@
+<UserControl x:Class="ClaudePresence.StatusRow"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Focusable="False">
+  <DockPanel>
+    <Grid DockPanel.Dock="Left" Width="26" Height="26" VerticalAlignment="Top" Margin="1,3,13,0">
+      <Ellipse x:Name="Round" />
+      <Path x:Name="Sign" Stroke="{DynamicResource Page}" StrokeThickness="2.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
+    </Grid>
+    <StackPanel>
+      <TextBlock x:Name="Headline" Style="{StaticResource Text}" FontSize="17" LineHeight="24" FontWeight="SemiBold" />
+      <TextBlock x:Name="Advice" Style="{StaticResource Hint}" AutomationProperties.LiveSetting="Polite" />
+    </StackPanel>
+  </DockPanel>
+</UserControl>

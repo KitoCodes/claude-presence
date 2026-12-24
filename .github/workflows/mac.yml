@@ -3,8 +3,7 @@ name: Mac
 # The Mac app. GitHub's Macs can have a long queue, so this is kept apart from the main tests.
 on:
   push:
-    # "mac-app" is only for while the app is being built. It can go when that branch does.
-    branches: [main, mac-app]
+    branches: [main]
   pull_request:
 
 permissions:

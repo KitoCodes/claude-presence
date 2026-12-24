@@ -1,0 +1,56 @@
+name: Release for Windows
+
+# Push a tag like v1.0.0. This builds Claude-Presence.exe and puts it in that tag's draft release.
+# Nobody sees a draft until you press "Publish release" on GitHub.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build the app
+        run: dotnet build windows/App -c Release -o build
+      - name: Check that the tag and the app agree
+        run: |
+          $version = (Get-Item build/Claude-Presence.exe).VersionInfo.ProductVersion
+          if ($env:GITHUB_REF_NAME -ne "v$version") { throw "The tag is $env:GITHUB_REF_NAME, but the app says $version." }
+      - name: Run the tests
+        run: dotnet run --project windows/Tests -c Release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Claude-Presence
+          path: build/Claude-Presence.exe
+          if-no-files-found: error
+
+  attach:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # GitHub allows two drafts for one tag. Jobs in the same group take turns, so only one gets made.
+    # release.yml uses this exact group for the Mac download.
+    concurrency:
+      group: draft-release-${{ github.ref_name }}
+      cancel-in-progress: false
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Claude-Presence
+      - name: Make the draft if it isn't there yet, and add the download
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1 ||
+            gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "Claude Presence ${GITHUB_REF_NAME#v}" --generate-notes
+          gh release upload "$GITHUB_REF_NAME" Claude-Presence.exe --clobber
