@@ -3,6 +3,7 @@ using System;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Interop;
+using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
 namespace ClaudePresence;
@@ -23,6 +24,17 @@ public partial class MainWindow : Window
             Icon = BitmapFrame.Create(icon!, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
         if (desk.Settings.IsComplete) GoHome();
         else Root.Child = new SetupView(desk, GoHome);
+        SizeChanged += (_, _) => StayOnScreen();
+    }
+
+    /// <summary>The pages differ in height, and a taller one shouldn't reach below the taskbar.</summary>
+    private void StayOnScreen()
+    {
+        if (!IsLoaded || WindowState != WindowState.Normal) return;
+        var screen = System.Windows.Forms.Screen.FromHandle(new WindowInteropHelper(this).Handle).WorkingArea;
+        var pixels = VisualTreeHelper.GetDpi(this).DpiScaleY;
+        MaxHeight = screen.Height / pixels;
+        Top = Math.Max(screen.Top / pixels, Math.Min(Top, screen.Bottom / pixels - ActualHeight));
     }
 
     private void GoHome() => Root.Child = new HomeView(desk, quit);

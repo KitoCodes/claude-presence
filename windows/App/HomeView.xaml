@@ -14,7 +14,7 @@
 
       <StackPanel Margin="24,18,24,16">
         <DockPanel>
-          <local:Switch x:Name="Power" DockPanel.Dock="Right" VerticalAlignment="Top" Margin="16,2,0,0" AutomationProperties.Name="Show the card" Click="PowerClicked" />
+          <local:Switch x:Name="Power" DockPanel.Dock="Right" VerticalAlignment="Top" Margin="16,2,0,0" AutomationProperties.Name="Show the card" Checked="PowerTurned" Unchecked="PowerTurned" />
           <Ellipse x:Name="Dot" DockPanel.Dock="Left" Width="11" Height="11" VerticalAlignment="Top" Margin="0,8,10,0" />
           <StackPanel>
             <TextBlock x:Name="Headline" Style="{StaticResource Text}" FontSize="18" LineHeight="26" FontWeight="Bold" />
@@ -31,21 +31,21 @@
         <Label Target="{Binding ElementName=IdBox}" Padding="0" Margin="0,8,0,0"><TextBlock Style="{StaticResource Label}" Text="Application ID" /></Label>
         <TextBox x:Name="IdBox" MaxLength="60" AutomationProperties.Name="Application ID" TextChanged="Typed" LostKeyboardFocus="LeftBox" />
         <TextBlock x:Name="IdProblem" Style="{StaticResource Wrong}" />
-        <ToggleButton x:Name="GuideButton" Style="{StaticResource LinkToggle}" Content="Where do I get this?" Click="GuideClicked" />
+        <ToggleButton x:Name="GuideButton" Style="{StaticResource LinkToggle}" Content="Where do I get this?" Checked="GuideTurned" Unchecked="GuideTurned" />
         <local:IdGuide x:Name="Guide" Visibility="Collapsed" />
 
         <Rectangle Height="1" Fill="{DynamicResource Line}" Margin="0,12,0,14" />
 
         <DockPanel>
-          <local:Switch x:Name="SignIn" DockPanel.Dock="Right" AutomationProperties.Name="Open when I sign in" Click="SignInClicked" />
+          <local:Switch x:Name="SignIn" DockPanel.Dock="Right" AutomationProperties.Name="Open when I sign in" Checked="SignInTurned" Unchecked="SignInTurned" />
           <TextBlock Style="{StaticResource Label}" Text="Open when I sign in" VerticalAlignment="Center" />
         </DockPanel>
         <DockPanel Margin="0,14,0,0">
           <Border DockPanel.Dock="Right" Background="{DynamicResource Line}" CornerRadius="9" Padding="2">
             <StackPanel Orientation="Horizontal">
-              <RadioButton x:Name="SystemLook" GroupName="Look" Style="{StaticResource Segment}" Content="Windows" AutomationProperties.Name="Same colours as Windows" Click="LookClicked" />
-              <RadioButton x:Name="LightLook" GroupName="Look" Style="{StaticResource Segment}" Content="Light" AutomationProperties.Name="Light colours" Click="LookClicked" />
-              <RadioButton x:Name="DarkLook" GroupName="Look" Style="{StaticResource Segment}" Content="Dark" AutomationProperties.Name="Dark colours" Click="LookClicked" />
+              <RadioButton x:Name="SystemLook" GroupName="Look" Style="{StaticResource Segment}" Content="Windows" AutomationProperties.Name="Same colours as Windows" Checked="LookPicked" />
+              <RadioButton x:Name="LightLook" GroupName="Look" Style="{StaticResource Segment}" Content="Light" AutomationProperties.Name="Light colours" Checked="LookPicked" />
+              <RadioButton x:Name="DarkLook" GroupName="Look" Style="{StaticResource Segment}" Content="Dark" AutomationProperties.Name="Dark colours" Checked="LookPicked" />
             </StackPanel>
           </Border>
           <TextBlock Style="{StaticResource Label}" Text="Colours" VerticalAlignment="Center" />

@@ -65,6 +65,11 @@ try {
   if ($line -ne "`"$Exe`" --quiet") { throw "Wrong sign-in line: $line" }
   Snap 'home'
 
+  (Until 'found the dark colours' { Named 'Dark colours' ([System.Windows.Automation.ControlType]::RadioButton) }).GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select()
+  Until 'dark was saved' { (Saved).look -eq 'Dark' } | Out-Null
+  Start-Sleep 1
+  Snap 'dark'
+
   Flip 'Open when I sign in'
   Until 'it no longer opens at sign-in' { -not (Get-ItemProperty $run).'Claude Presence' } | Out-Null
   Flip 'Show the card'

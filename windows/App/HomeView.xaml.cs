@@ -83,14 +83,18 @@ public partial class HomeView : UserControl
         desk.Change(now => now with { Name = name, ApplicationId = id });
     }
 
-    private void PowerClicked(object sender, RoutedEventArgs e) => desk.Change(now => now with { On = Power.IsChecked == true });
+    // Screen readers flip a switch without clicking it, so these listen for the change itself.
+    private void PowerTurned(object sender, RoutedEventArgs e) => desk.Change(now => now with { On = Power.IsChecked == true });
 
-    private void SignInClicked(object sender, RoutedEventArgs e) => desk.OpenAtSignIn(SignIn.IsChecked == true);
+    private void SignInTurned(object sender, RoutedEventArgs e)
+    {
+        if (SignIn.IsChecked != desk.OpensAtSignIn) desk.OpenAtSignIn(SignIn.IsChecked == true);
+    }
 
-    internal void GuideClicked(object sender, RoutedEventArgs e) =>
+    private void GuideTurned(object sender, RoutedEventArgs e) =>
         Guide.Visibility = GuideButton.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
 
-    private void LookClicked(object sender, RoutedEventArgs e)
+    private void LookPicked(object sender, RoutedEventArgs e)
     {
         var look = sender == LightLook ? Look.Light : sender == DarkLook ? Look.Dark : Look.System;
         desk.Change(now => now with { Look = look });

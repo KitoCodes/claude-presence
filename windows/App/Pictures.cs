@@ -41,14 +41,13 @@ internal static class Pictures
             }) Page(name, Home(ana, status));
 
             Page("home-off", Home(ana with { On = false }, new Status(State.Off, Mood.Working)));
-            Page("home-long-name", Home(ana with { Name = new string('W', Settings.LongestName) }, On(Mood.Swarming, 754)));
+            Page("home-long-name", Home(ana with { Name = "Maximiliana Konstantina von Hohenzollern" }, On(Mood.Swarming, 754)));
 
             var mistakes = Home(ana, On(Mood.Working, 754));
             mistakes.NameBox.Text = " ";
             mistakes.IdBox.Text = "12345";
             mistakes.UseTyped();
             mistakes.GuideButton.IsChecked = true;
-            mistakes.GuideClicked(mistakes, new RoutedEventArgs());
             Page("home-mistakes-and-guide", mistakes);
 
             var setup = new SetupView(DeskWith(new Settings { Look = look }, new Status(State.NotSetUp)), () => { });
