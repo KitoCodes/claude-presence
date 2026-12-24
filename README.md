@@ -36,10 +36,14 @@ The pictures are drawings of the card. Discord's own card looks a little differe
 ## Install
 
 <p align="center">
-  <a href="https://github.com/KitoCodes/claude-presence/releases/latest/download/Claude-Presence.dmg"><b>Download Claude Presence for Mac</b></a>
+  <a href="https://github.com/KitoCodes/claude-presence/releases/latest/download/Claude-Presence.dmg"><b>Download for Mac</b></a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/KitoCodes/claude-presence/releases/latest/download/Claude-Presence.exe"><b>Download for Windows</b></a>
 </p>
 
-You need a Mac with macOS 14 or later, the Discord app, and Claude Code. It takes about five minutes. **On Windows?** [Follow the Windows guide](docs/windows.md).
+You need a Mac with macOS 14 or later, or a PC with Windows 10 or 11. You also need the Discord app and Claude Code. It takes about five minutes.
+
+**On Windows?** [Follow the Windows guide](docs/windows.md). That version is new, and nobody has tried it on their own PC yet. The rest of this page is about the Mac app.
 
 **New to this?** [Let Claude do it](TUTORIAL.md#let-claude-do-it), or follow the [step-by-step tutorial](TUTORIAL.md). It explains every click, with pictures.
 

@@ -33,7 +33,7 @@ Install Claude Presence on this computer for me. It's a free app that shows on m
 I'm new to this, so use short, simple words.
 
 1. Check if this is a Mac with macOS 14 or later, or a PC with Windows 10 or 11, and that the Discord app is on it. If not, stop and tell me.
-2. Read https://raw.githubusercontent.com/KitoCodes/claude-presence/main/TUTORIAL.md so you know the steps for my computer.
+2. Read https://raw.githubusercontent.com/KitoCodes/claude-presence/main/TUTORIAL.md so you know the steps. On Windows, read https://raw.githubusercontent.com/KitoCodes/claude-presence/main/docs/windows.md instead.
 3. Tell me in one or two lines what you are about to do, and wait for my OK.
 4. Download the app only from https://github.com/KitoCodes/claude-presence/releases/latest (Claude-Presence.dmg for a Mac, Claude-Presence.exe for Windows). If the file for my computer isn't there, stop and tell me.
 5. Put it where the tutorial says. If a copy is already on this computer, ask me before you replace it.

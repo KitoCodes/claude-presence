@@ -7,7 +7,7 @@ This puts a card on your Discord profile that shows whether Claude Code is worki
 </p>
 
 > [!NOTE]
-> The Windows version is new. It was tested on GitHub's Windows computers with the real Claude Code and a pretend Discord. It has not been tried on many people's own PCs yet. If something is odd, [please tell us](https://github.com/KitoCodes/claude-presence/issues).
+> The Windows version is new. It was tested on GitHub's Windows computers with the real Claude Code and a pretend Discord. Nobody has tried it on their own PC yet, as far as we know. If something is odd, [please tell us](https://github.com/KitoCodes/claude-presence/issues).
 
 - [Let Claude do it](#let-claude-do-it)
 - [What you need](#what-you-need)

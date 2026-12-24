@@ -2,7 +2,6 @@ name: Test
 
 on:
   push:
-    # "windows" is only for while the app is being built. It can go when that branch does.
     branches: [main]
   pull_request:
 
