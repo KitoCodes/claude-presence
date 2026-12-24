@@ -22,8 +22,9 @@ internal static class Claude
     private const int MaxFileSize = 256 * 1024;
 
     // The Claude app and Claude Code are both called claude.exe, so only the folder tells them apart.
+    // Seen with version 6.28899.6 of the app, which Windows installs as a package.
     private static readonly Regex DesktopApp = new(
-        @"\\(WindowsApps\\Claude_[^\\]*_pzs8sxrjxfjjc\\app|AnthropicClaude\\app-[^\\]+)\\claude\.exe$",
+        @"\\WindowsApps\\Claude_[^\\]*_pzs8sxrjxfjjc\\app\\claude\.exe$",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
     public static string SessionsFolder =>

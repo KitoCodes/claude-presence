@@ -17,6 +17,7 @@
   <ItemGroup>
     <Compile Include="..\Core\*.cs" LinkBase="Core" />
     <EmbeddedResource Include="app.ico" LogicalName="app.ico" />
+    <Reference Include="System.Web" />
     <Reference Include="System.Web.Extensions" />
   </ItemGroup>
 </Project>

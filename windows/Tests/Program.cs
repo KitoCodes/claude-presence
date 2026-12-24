@@ -44,7 +44,6 @@ Test("the open Claude app keeps the card up, Claude Code's own program does not"
     Equal(Mood.Waiting, Decide(new Session[0], (1, app)));
     Equal(Mood.Waiting, Decide(new[] { Chat("idle", 61) }, (1, app), (2, chat)));
     Equal(null, Decide(new Session[0], (2, chat)));
-    Equal(true, Claude.IsDesktopApp(@"C:\Users\ana\AppData\Local\AnthropicClaude\app-5.1.2\claude.exe"));
     Equal(false, Claude.IsDesktopApp(@"C:\Users\ana\AppData\Roaming\Claude\claude-code\2.1.357\claude.exe"));
     Equal(false, Claude.IsDesktopApp(@"C:\Program Files\WindowsApps\Claude_1.0.0.0_x64__somebodyelse\app\claude.exe"));
     Equal(false, Claude.IsDesktopApp(null));
