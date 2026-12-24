@@ -39,7 +39,7 @@ I'm new to this, so use short, simple words.
 5. Put it where the tutorial says. If a copy is already on this computer, ask me before you replace it.
 6. Open it. If my computer stops it, don't work around that. Show me what to press, as the tutorial explains.
 7. Open https://discord.com/developers/applications for me and guide me while I sign in, read the terms and make my free application. I do those parts myself. I only need the Application ID, which is a public number. Never ask me for a token, a secret or my password.
-8. Help me put the number and my name into the app, and check that it says the card is on.
+8. Help me put the number and my name into the app and turn on "Show my card on Discord". Then check that it says the card is on.
 
 Don't use administrator rights, change security settings, or install anything else. If a step fails, stop and tell me what you saw.
 ```
