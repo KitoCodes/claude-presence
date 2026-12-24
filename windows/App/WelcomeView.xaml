@@ -1,0 +1,72 @@
+<UserControl x:Class="ClaudePresence.WelcomeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:ClaudePresence"
+             Focusable="False">
+  <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+    <StackPanel Margin="24">
+      <Grid MinHeight="380">
+        <StackPanel x:Name="HelloPage">
+          <Image Source="{StaticResource Logo}" Width="112" Height="112" Margin="0,48,0,20" />
+          <TextBlock Style="{StaticResource Title}" Text="Welcome to Claude Presence" />
+          <TextBlock Style="{StaticResource Under}" Text="Your Discord friends see when&#10;Claude is working." />
+          <TextBlock Style="{StaticResource Hint}" TextAlignment="Center" Text="Three small steps, and you're ready." />
+        </StackPanel>
+
+        <StackPanel x:Name="NamePage">
+          <TextBlock Style="{StaticResource Title}" Text="What's your name?" />
+          <TextBlock Style="{StaticResource Under}" Text="It goes on your card, like this." />
+          <Border Style="{StaticResource BoxAround}" Background="Transparent" CornerRadius="14" Padding="0" Margin="24,0,24,20"><local:CardView x:Name="Preview" /></Border>
+          <Label Target="{Binding ElementName=NameBox}" Padding="0" Margin="0,0,0,5"><TextBlock Style="{StaticResource Label}" Text="Your name" /></Label>
+          <TextBox x:Name="NameBox" MaxLength="200" AutomationProperties.Name="Your name" AutomationProperties.HelpText="1 to 40 letters. Your friends can see it." TextChanged="Typed" />
+          <TextBlock x:Name="NameHelp" Style="{StaticResource Hint}" Margin="0,5,0,18" Text="1 to 40 letters. Your friends can see it." />
+          <TextBlock Style="{StaticResource Hint}" TextAlignment="Center" Text="The card never says what you're working on." />
+        </StackPanel>
+
+        <StackPanel x:Name="IdPage">
+          <TextBlock Style="{StaticResource Title}" Text="Get a number from Discord" />
+          <TextBlock Style="{StaticResource Under}" Text="Your card needs its own free ID. You do this once." />
+          <Border Style="{StaticResource BoxAround}" Margin="0,0,0,18"><local:IdGuide /></Border>
+          <Label Target="{Binding ElementName=IdBox}" Padding="0" Margin="0,0,0,5"><TextBlock Style="{StaticResource Label}" Text="Application ID" /></Label>
+          <TextBox x:Name="IdBox" MaxLength="200" AutomationProperties.Name="Application ID" AutomationProperties.HelpText="17 to 20 digits." TextChanged="Typed" />
+          <TextBlock x:Name="IdHelp" Style="{StaticResource Hint}" Margin="0,5,0,0" Text="17 to 20 digits." />
+        </StackPanel>
+
+        <StackPanel x:Name="SwitchPage">
+          <TextBlock Style="{StaticResource Title}" Text="Flip the switch" />
+          <TextBlock Style="{StaticResource Under}" Text="Then look at your Discord profile." />
+          <Border Style="{StaticResource BoxAround}">
+            <DockPanel>
+              <local:Switch x:Name="Power" DockPanel.Dock="Right" AutomationProperties.Name="Show my card on Discord" Checked="PowerTurned" Unchecked="PowerTurned" />
+              <TextBlock Style="{StaticResource Label}" Text="Show my card on Discord" VerticalAlignment="Center" />
+            </DockPanel>
+          </Border>
+          <local:StatusRow x:Name="Now" Margin="14,18" />
+          <Border Style="{StaticResource BoxAround}">
+            <DockPanel>
+              <local:Switch x:Name="SignIn" DockPanel.Dock="Right" AutomationProperties.Name="Open when I sign in" Checked="SignInTurned" Unchecked="SignInTurned" />
+              <TextBlock Style="{StaticResource Text}" Text="Open when I sign in" VerticalAlignment="Center" />
+            </DockPanel>
+          </Border>
+          <TextBlock x:Name="Problem" Style="{StaticResource Wrong}" Margin="14,6,0,0" />
+          <DockPanel Margin="14,18,14,0">
+            <Image Source="{StaticResource Logo}" Width="28" Height="28" DockPanel.Dock="Left" VerticalAlignment="Top" Margin="0,3,12,0" />
+            <StackPanel>
+              <TextBlock Style="{StaticResource Label}" Text="I live by the clock" />
+              <TextBlock Style="{StaticResource Hint}" Text="You can close this window. To open it again, click my icon by the clock. If you don't see it, press the small arrow there." />
+            </StackPanel>
+          </DockPanel>
+        </StackPanel>
+      </Grid>
+
+      <Grid Margin="0,20,0,0">
+        <StackPanel x:Name="Dots" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" />
+        <DockPanel LastChildFill="False">
+          <Button x:Name="BackButton" DockPanel.Dock="Left" Style="{StaticResource SideButton}" Content="_Back" Click="BackClicked" />
+          <Button x:Name="NextButton" DockPanel.Dock="Right" Style="{StaticResource MainButton}" IsDefault="True" Click="NextClicked" />
+          <Button x:Name="SkipButton" DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Foreground="{DynamicResource Muted}" Content="Skip" IsCancel="True" Click="SkipClicked" VerticalAlignment="Center" Margin="0,0,16,0" />
+        </DockPanel>
+      </Grid>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

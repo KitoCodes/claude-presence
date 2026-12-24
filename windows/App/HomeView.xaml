@@ -5,56 +5,75 @@
              Focusable="False">
   <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
     <StackPanel>
-      <Border Background="{StaticResource Fade}" Padding="24,14,24,24">
+      <Border x:Name="Band" Padding="28,14,28,18">
         <StackPanel>
-          <TextBlock x:Name="Caption" FontSize="13" FontWeight="SemiBold" Foreground="{StaticResource OnFade}" Margin="0,0,0,10" />
+          <TextBlock x:Name="Caption" FontSize="13" FontWeight="SemiBold" Foreground="White" Margin="0,0,0,9" />
           <local:CardView x:Name="Preview" />
+          <TextBlock x:Name="OwnLogo" FontSize="13" Foreground="White" Margin="0,9,0,0" Text="On Discord, it has your own logo." />
         </StackPanel>
       </Border>
 
-      <StackPanel Margin="24,18,24,16">
-        <DockPanel>
-          <local:Switch x:Name="Power" DockPanel.Dock="Right" VerticalAlignment="Top" Margin="16,2,0,0" AutomationProperties.Name="Show the card" Checked="PowerTurned" Unchecked="PowerTurned" />
-          <Ellipse x:Name="Dot" DockPanel.Dock="Left" Width="11" Height="11" VerticalAlignment="Top" Margin="0,8,10,0" />
-          <StackPanel>
-            <TextBlock x:Name="Headline" Style="{StaticResource Text}" FontSize="18" LineHeight="26" FontWeight="Bold" />
-            <TextBlock x:Name="Advice" Style="{StaticResource Hint}" AutomationProperties.LiveSetting="Polite" />
-          </StackPanel>
-        </DockPanel>
+      <StackPanel Margin="20,16,20,14">
+        <local:StatusRow x:Name="Now" Margin="0,0,0,14" />
 
-        <Rectangle Height="1" Fill="{DynamicResource Line}" Margin="0,16" />
+        <Border Style="{StaticResource BoxAround}" Margin="0,0,0,12">
+          <DockPanel>
+            <local:Switch x:Name="Power" DockPanel.Dock="Right" AutomationProperties.Name="Show my card on Discord" Checked="PowerTurned" Unchecked="PowerTurned" />
+            <TextBlock Style="{StaticResource Label}" Text="Show my card on Discord" VerticalAlignment="Center" />
+          </DockPanel>
+        </Border>
 
-        <Label Target="{Binding ElementName=NameBox}" Padding="0"><TextBlock Style="{StaticResource Label}" Text="Your name" /></Label>
-        <TextBox x:Name="NameBox" MaxLength="40" AutomationProperties.Name="Your name" TextChanged="Typed" LostKeyboardFocus="LeftBox" />
-        <TextBlock x:Name="NameProblem" Style="{StaticResource Wrong}" />
-
-        <Label Target="{Binding ElementName=IdBox}" Padding="0" Margin="0,8,0,0"><TextBlock Style="{StaticResource Label}" Text="Application ID" /></Label>
-        <TextBox x:Name="IdBox" MaxLength="60" AutomationProperties.Name="Application ID" TextChanged="Typed" LostKeyboardFocus="LeftBox" />
-        <TextBlock x:Name="IdProblem" Style="{StaticResource Wrong}" />
-        <ToggleButton x:Name="GuideButton" Style="{StaticResource LinkToggle}" Content="Where do I get this?" Checked="GuideTurned" Unchecked="GuideTurned" />
-        <local:IdGuide x:Name="Guide" Visibility="Collapsed" />
-
-        <Rectangle Height="1" Fill="{DynamicResource Line}" Margin="0,12,0,14" />
-
-        <DockPanel>
-          <local:Switch x:Name="SignIn" DockPanel.Dock="Right" AutomationProperties.Name="Open when I sign in" Checked="SignInTurned" Unchecked="SignInTurned" />
-          <TextBlock Style="{StaticResource Label}" Text="Open when I sign in" VerticalAlignment="Center" />
-        </DockPanel>
-        <DockPanel Margin="0,14,0,0">
-          <Border DockPanel.Dock="Right" Background="{DynamicResource Line}" CornerRadius="9" Padding="2">
-            <StackPanel Orientation="Horizontal">
-              <RadioButton x:Name="SystemLook" GroupName="Look" Style="{StaticResource Segment}" Content="Windows" AutomationProperties.Name="Same colours as Windows" Checked="LookPicked" />
-              <RadioButton x:Name="LightLook" GroupName="Look" Style="{StaticResource Segment}" Content="Light" AutomationProperties.Name="Light colours" Checked="LookPicked" />
-              <RadioButton x:Name="DarkLook" GroupName="Look" Style="{StaticResource Segment}" Content="Dark" AutomationProperties.Name="Dark colours" Checked="LookPicked" />
+        <Border Style="{StaticResource BoxAround}" Margin="0,0,0,12">
+          <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="112" /><ColumnDefinition /></Grid.ColumnDefinitions>
+            <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+            <Label Target="{Binding ElementName=NameBox}" Padding="0,8,0,0"><TextBlock Style="{StaticResource Text}" Text="Your name" /></Label>
+            <StackPanel Grid.Column="1" Margin="0,0,0,8">
+              <TextBox x:Name="NameBox" MaxLength="200" AutomationProperties.Name="Your name" TextChanged="Typed" LostKeyboardFocus="LeftBox" />
+              <TextBlock x:Name="NameProblem" Style="{StaticResource Wrong}" Margin="0,4,0,0" />
             </StackPanel>
-          </Border>
-          <TextBlock Style="{StaticResource Label}" Text="Colours" VerticalAlignment="Center" />
-        </DockPanel>
+            <Label Grid.Row="1" Target="{Binding ElementName=IdBox}" Padding="0,8,0,0"><TextBlock Style="{StaticResource Text}" Text="Application ID" /></Label>
+            <StackPanel Grid.Row="1" Grid.Column="1" Margin="0,0,0,2">
+              <TextBox x:Name="IdBox" MaxLength="200" AutomationProperties.Name="Application ID" TextChanged="Typed" LostKeyboardFocus="LeftBox" />
+              <TextBlock x:Name="IdProblem" Style="{StaticResource Wrong}" Margin="0,4,0,0" />
+              <ToggleButton x:Name="GuideButton" Style="{StaticResource LinkToggle}" Content="Where do I find this?" Checked="GuideTurned" Unchecked="GuideTurned" />
+            </StackPanel>
+            <local:IdGuide x:Name="Guide" Grid.Row="2" Grid.ColumnSpan="2" Visibility="Collapsed" Margin="0,6,0,12" />
+            <Label Grid.Row="3" Target="{Binding ElementName=LogoBox}" Padding="0,8,0,0"><TextBlock Style="{StaticResource Text}" Text="Your own logo" /></Label>
+            <StackPanel Grid.Row="3" Grid.Column="1">
+              <Grid>
+                <TextBox x:Name="LogoBox" MaxLength="1000" AutomationProperties.Name="Your own logo" AutomationProperties.HelpText="A link that starts with https://. Can be empty." TextChanged="Typed" LostKeyboardFocus="LeftBox" />
+                <TextBlock x:Name="LogoExample" Style="{StaticResource Hint}" Text="https://… (can be empty)" IsHitTestVisible="False" VerticalAlignment="Center" Margin="13,0,0,0" />
+              </Grid>
+              <TextBlock x:Name="LogoProblem" Style="{StaticResource Wrong}" Margin="0,4,0,0" />
+            </StackPanel>
+          </Grid>
+        </Border>
+
+        <Border Style="{StaticResource BoxAround}">
+          <StackPanel>
+            <DockPanel>
+              <local:Switch x:Name="SignIn" DockPanel.Dock="Right" AutomationProperties.Name="Open when I sign in" Checked="SignInTurned" Unchecked="SignInTurned" />
+              <TextBlock Style="{StaticResource Text}" Text="Open when I sign in" VerticalAlignment="Center" />
+            </DockPanel>
+            <Rectangle Height="1" Fill="{DynamicResource Line}" Margin="0,10" />
+            <DockPanel>
+              <Border DockPanel.Dock="Right" Background="{DynamicResource Line}" CornerRadius="9" Padding="2">
+                <StackPanel Orientation="Horizontal">
+                  <RadioButton x:Name="SystemLook" GroupName="Look" Style="{StaticResource Segment}" Content="Same as Windows" Checked="LookPicked" />
+                  <RadioButton x:Name="LightLook" GroupName="Look" Style="{StaticResource Segment}" Content="Light" Checked="LookPicked" />
+                  <RadioButton x:Name="DarkLook" GroupName="Look" Style="{StaticResource Segment}" Content="Dark" Checked="LookPicked" />
+                </StackPanel>
+              </Border>
+              <TextBlock Style="{StaticResource Text}" Text="Light or dark" VerticalAlignment="Center" />
+            </DockPanel>
+          </StackPanel>
+        </Border>
         <TextBlock x:Name="Problem" Style="{StaticResource Wrong}" Margin="0,10,0,0" />
 
-        <DockPanel Margin="0,16,0,0">
-          <Button DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Content="Quit" Click="QuitClicked" VerticalAlignment="Center" Margin="16,0,0,0" />
-          <TextBlock Style="{StaticResource Hint}" Text="Closing this window keeps the card on. Quit takes it away." VerticalAlignment="Center" />
+        <DockPanel Margin="0,12,0,0">
+          <Button DockPanel.Dock="Right" Style="{StaticResource SideButton}" MinHeight="32" Padding="16,0" Content="Quit" ToolTip="Takes your card away too" Click="QuitClicked" />
+          <TextBlock Style="{StaticResource Hint}" Text="Friends never see what you're working on." VerticalAlignment="Center" />
         </DockPanel>
       </StackPanel>
     </StackPanel>

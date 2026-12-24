@@ -2,6 +2,7 @@ name: Test
 
 on:
   push:
+    # "windows" is only for while the app is being built. It can go when that branch does.
     branches: [main, windows]
   pull_request:
 
@@ -9,22 +10,13 @@ permissions:
   contents: read
 
 jobs:
-  test:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-      - name: Run the tests
-        run: node --test
-
   windows:
     runs-on: windows-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Build the app
         run: dotnet build windows/App -c Release -o build
       - name: Run the tests

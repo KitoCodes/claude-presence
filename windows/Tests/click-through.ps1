@@ -1,4 +1,4 @@
-# Uses the real window like a person (or a screen reader) would: the setup, the switch, closing it, and quitting.
+# Uses the real window like a person (or a screen reader) would: the welcome, the switch, closing it, and quitting.
 #   powershell -File windows/Tests/click-through.ps1 <path to Claude-Presence.exe> <folder for screenshots>
 param([string]$Exe, [string]$Pictures)
 $ErrorActionPreference = 'Stop'
@@ -47,33 +47,41 @@ try {
     $mine = New-Object System.Windows.Automation.PropertyCondition ($ae::ProcessIdProperty), $app.Id
     $ae::RootElement.FindFirst('Children', (New-Object System.Windows.Automation.AndCondition $title, $mine))
   }
-  Press 'Next'
-  Until 'an empty name is explained' { Named 'A name has 1 to 40 letters.' $text } | Out-Null
+  Press 'Continue'
+  Fill 'Your name' ('a' * 41)
+  Until 'a long name is not accepted' { -not (Named 'Continue' $button).Current.IsEnabled } | Out-Null
   Fill 'Your name' 'Ana'
-  Snap 'setup'
-  Press 'Next'
+  Snap 'welcome'
+  Press 'Continue'
   Fill 'Application ID' '1234'
-  Press 'Next'
-  Until 'a short number is explained' { Named 'An Application ID has 17 to 20 digits. This one has 4.' $text } | Out-Null
+  Until 'a short number is not accepted' { -not (Named 'Continue' $button).Current.IsEnabled } | Out-Null
   Fill 'Application ID' ' 123456789012345678 '
-  Press 'Next'
-  Press 'Turn on the card'
+  Press 'Continue'
+  Until 'nothing is on yet' { Named 'Your card is off' $text } | Out-Null
+  Flip 'Show my card on Discord'
   Until 'it says that Discord is closed' { Named "Discord isn't open" $text } | Out-Null
-  $now = Until 'the choices were saved' { Saved }
-  if ($now.name -ne 'Ana' -or $now.applicationId -ne '123456789012345678' -or -not $now.on) { throw "Saved the wrong thing: $now" }
-  $line = (Get-ItemProperty $run).'Claude Presence'
+  Flip 'Open when I sign in'
+  $line = Until 'it will open at sign-in' { (Get-ItemProperty $run).'Claude Presence' }
   if ($line -ne "`"$Exe`" --quiet") { throw "Wrong sign-in line: $line" }
-  Snap 'home'
+  Press 'Done'
+  $now = Until 'the choices were saved' { $saved = Saved; if ($saved.welcomeSeen) { $saved } }
+  if ($now.name -ne 'Ana' -or $now.applicationId -ne '123456789012345678' -or -not $now.on) { throw "Saved the wrong thing: $now" }
+  Fill 'Your own logo' 'https://example.com/me.png'
+  Until 'the logo was saved' { (Saved).logo -eq 'https://example.com/me.png' } | Out-Null
+  Fill 'Your own logo' ''
+  Until 'the logo was cleared' { (Saved).logo -eq '' } | Out-Null
+  Start-Sleep 1
+  Snap 'window'
 
-  (Until 'found the dark colours' { Named 'Dark colours' ([System.Windows.Automation.ControlType]::RadioButton) }).GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select()
+  (Until 'found the dark colours' { Named 'Dark' ([System.Windows.Automation.ControlType]::RadioButton) }).GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select()
   Until 'dark was saved' { (Saved).look -eq 'Dark' } | Out-Null
   Start-Sleep 1
   Snap 'dark'
 
   Flip 'Open when I sign in'
   Until 'it no longer opens at sign-in' { -not (Get-ItemProperty $run).'Claude Presence' } | Out-Null
-  Flip 'Show the card'
-  Until 'the card is off' { Named 'The card is off' $text } | Out-Null
+  Flip 'Show my card on Discord'
+  Until 'the card is off' { Named 'Your card is off' $text } | Out-Null
   Fill 'Your name' 'Bo'
   Until 'the new name was saved' { (Saved).name -eq 'Bo' } | Out-Null
 

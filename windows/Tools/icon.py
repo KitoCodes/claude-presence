@@ -1,4 +1,4 @@
-"""Draws App/app.ico: docs/icon.png's drawing in Claude Presence's orange, drawn bigger at small sizes.
+"""Draws the icons in App/: docs/icon.png's drawing, bigger at small sizes. In the tray, the dot's shape shows the state.
 
 Needs Pillow. Run it from the windows folder: python3 Tools/icon.py
 """
@@ -8,7 +8,7 @@ TOP, BOTTOM, INK, ONLINE = (217, 119, 87), (185, 83, 47), (43, 33, 28, 255), (45
 ZOOM = {16: 1.38, 20: 1.36, 24: 1.32, 32: 1.26, 40: 1.2, 48: 1.15}  # The tray shows 16 to 32.
 
 
-def draw(size):
+def draw(size, state="on"):
     side = size * (4 if size >= 256 else 2048 // size)
     unit, zoom = side / 1024, ZOOM.get(size, 1)
 
@@ -37,12 +37,29 @@ def draw(size):
         for point in points:
             dot(pen, point, thick / 2, INK)
     online = at(740, 697)
-    dot(pen, online, 144 * zoom * unit, (0, 0, 0, 0))
+    if state == "help":  # Room for an exclamation mark.
+        x, y = online
+        pen.rounded_rectangle((x - 105 * zoom * unit, y - 260 * zoom * unit, x + 200 * zoom * unit, y + 200 * zoom * unit), 90 * zoom * unit, fill=(0, 0, 0, 0))
+    else:
+        dot(pen, online, 144 * zoom * unit, (0, 0, 0, 0))
     icon.alpha_composite(window)
-    dot(ImageDraw.Draw(icon), online, 99 * zoom * unit, ONLINE)
+    pen, round_dot = ImageDraw.Draw(icon), 99 * zoom * unit
+    if state == "on":
+        dot(pen, online, round_dot, ONLINE)
+    elif state == "resting":
+        x, y = online
+        pen.ellipse((x - round_dot, y - round_dot, x + round_dot, y + round_dot), outline="white", width=round(round_dot * 0.42))
+    else:
+        x, y = online[0], online[1] - 45 * zoom * unit
+        half, tall = 42 * zoom * unit, 150 * zoom * unit
+        pen.rounded_rectangle((x - half, y - tall, x + half, y + 48 * zoom * unit), half, fill="white")
+        dot(pen, (x, y + 126 * zoom * unit), half * 1.08, "white")
     return icon.resize((size, size), Image.LANCZOS)
 
 
 sizes = [16, 20, 24, 32, 40, 48, 64, 128, 256]
 *small, large = [draw(size) for size in sizes]
 large.save("App/app.ico", sizes=[(size, size) for size in sizes], append_images=small)
+for state in ["on", "resting", "help"]:
+    *small, large = [draw(size, state) for size in sizes[:6]]
+    large.save(f"App/tray-{state}.ico", sizes=[(size, size) for size in sizes[:6]], append_images=small)

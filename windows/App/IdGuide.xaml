@@ -3,27 +3,42 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              Focusable="False">
   <StackPanel>
-    <Button x:Name="OpenPage" Style="{StaticResource SideButton}" Content="_Open the Discord page" Click="OpenPageClicked" Margin="0,4,0,12"
+    <Button x:Name="OpenPage" Style="{StaticResource MainButton}" Content="_Open Discord's page" Click="OpenPageClicked" Margin="0,0,0,12"
             ToolTip="https://discord.com/developers/applications" />
     <Grid>
-      <Grid.ColumnDefinitions><ColumnDefinition Width="24" /><ColumnDefinition /></Grid.ColumnDefinitions>
+      <Grid.ColumnDefinitions><ColumnDefinition Width="32" /><ColumnDefinition /></Grid.ColumnDefinitions>
       <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
       <Grid.Resources>
         <Style TargetType="TextBlock" BasedOn="{StaticResource Text}">
-          <Setter Property="Margin" Value="0,0,0,8" />
+          <Setter Property="Margin" Value="0,1,0,9" />
           <Setter Property="FontSize" Value="13" />
-          <Setter Property="LineHeight" Value="18" />
+          <Setter Property="LineHeight" Value="19" />
+        </Style>
+        <Style TargetType="Label">
+          <Setter Property="Foreground" Value="{DynamicResource ButtonInk}" />
+          <Setter Property="FontSize" Value="12" />
+          <Setter Property="FontWeight" Value="Bold" />
+          <Setter Property="Focusable" Value="False" />
+          <Setter Property="Template">
+            <Setter.Value>
+              <ControlTemplate TargetType="Label">
+                <Border Width="22" Height="22" CornerRadius="11" HorizontalAlignment="Left" VerticalAlignment="Top" Background="{DynamicResource Button}">
+                  <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+              </ControlTemplate>
+            </Setter.Value>
+          </Setter>
         </Style>
       </Grid.Resources>
-      <TextBlock Text="1" FontWeight="Bold" />
-      <TextBlock Grid.Column="1">Sign in and press <Bold>New Application</Bold>.</TextBlock>
-      <TextBlock Grid.Row="1" Text="2" FontWeight="Bold" />
-      <TextBlock Grid.Row="1" Grid.Column="1">Name it something like <Bold>My AI</Bold>. Discord refuses names with "Claude" in them, but the card still says Claude.</TextBlock>
-      <TextBlock Grid.Row="2" Text="3" FontWeight="Bold" />
-      <TextBlock Grid.Row="2" Grid.Column="1">Read Discord's terms, and press <Bold>Create</Bold> if you agree.</TextBlock>
-      <TextBlock Grid.Row="3" Text="4" FontWeight="Bold" />
-      <TextBlock Grid.Row="3" Grid.Column="1">Find <Bold>Application ID</Bold>, press <Bold>Copy</Bold>, and paste it here.</TextBlock>
+      <Label Content="1" />
+      <TextBlock Grid.Column="1">Sign in, and press <Bold>New Application</Bold>.</TextBlock>
+      <Label Grid.Row="1" Content="2" />
+      <TextBlock Grid.Row="1" Grid.Column="1">Call it something like <Bold>My AI</Bold>. Discord refuses names with "Claude" in them, but your card will still say Claude.</TextBlock>
+      <Label Grid.Row="2" Content="3" />
+      <TextBlock Grid.Row="2" Grid.Column="1">Find <Bold>Application ID</Bold> and press <Bold>Copy</Bold>.</TextBlock>
+      <Label Grid.Row="3" Content="4" />
+      <TextBlock Grid.Row="3" Grid.Column="1" Margin="0,1,0,0">Paste it here. It's public, so that's safe. Never share a token or your password.</TextBlock>
     </Grid>
-    <TextBlock x:Name="Problem" Style="{StaticResource Wrong}" />
+    <TextBlock x:Name="Problem" Style="{StaticResource Wrong}" Margin="0,8,0,0" />
   </StackPanel>
 </UserControl>

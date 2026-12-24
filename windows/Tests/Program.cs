@@ -97,19 +97,25 @@ Test("the card has three lines, and says only that Claude is working, never on w
     Equal("Ana is swarming agents in Claude", Card.Words(Mood.Swarming, "Ana"));
     Equal("Claude is waiting for Ana", Card.Words(Mood.Waiting, "Ana"));
     Equal(
-        @"{""name"":""Claude"",""details"":""Claude is working"",""assets"":{""large_image"":""https://raw.githubusercontent.com/KitoCodes/claude-presence/main/docs/icon.png"",""large_text"":""Claude Code""},""timestamps"":{""start"":" + now.ToUnixTimeMilliseconds() + @"},""instance"":false}",
-        Json.Write(Card.Activity(Mood.Working, "Ana", now)));
+        @"{""name"":""Claude"",""details"":""Claude is working"",""assets"":{""large_image"":""https://raw.githubusercontent.com/KitoCodes/claude-presence/main/docs/icon.png?v=2"",""large_text"":""Claude Code""},""timestamps"":{""start"":" + now.ToUnixTimeMilliseconds() + @"},""instance"":false}",
+        Json.Write(Card.Activity(Mood.Working, "Ana", "", now)));
 });
 Test("time is written like Discord writes it", () =>
 {
-    Equal("00:00", Card.Elapsed(TimeSpan.FromSeconds(-5)));
+    Equal("0:00", Card.Elapsed(TimeSpan.FromSeconds(-5)));
     Equal("12:34", Card.Elapsed(TimeSpan.FromSeconds(754)));
+    Equal("4:05", Card.Elapsed(TimeSpan.FromSeconds(245)));
     Equal("1:02:03", Card.Elapsed(TimeSpan.FromSeconds(3723)));
     Equal("30:00:00", Card.Elapsed(TimeSpan.FromHours(30)));
 });
 
 // The choices
 
+Test("a logo is an https link of up to 256 letters", () =>
+{
+    foreach (var good in new[] { "https://a.b/c.png", "https://a.b/" + new string('c', 244) }) True(Settings.IsLogo(good), good);
+    foreach (var bad in new[] { "", "http://a.b/c.png", "file:///c:/a.png", "https://", "a.b/c.png", "https://a.b/my pic.png", "https://a.b/" + new string('c', 245) }) True(!Settings.IsLogo(bad), bad);
+});
 Test("names have 1 to 40 letters and numbers have 17 to 20 digits", () =>
 {
     foreach (var good in new[] { "A", "Ana Lee", "ქეთი", new string('a', 40) }) True(Settings.IsName(good), good);
@@ -121,7 +127,7 @@ Test("choices survive saving, and a broken file starts over", () => InFolder(fol
 {
     var file = Path.Combine(folder, "new folder", "settings.json");
     Equal(new Settings(), Settings.Load(file));
-    var mine = new Settings { Name = "Ana \"ქ\" & Bo", ApplicationId = "123456789012345678", On = true, Look = Look.Dark, KnowsAboutTray = true };
+    var mine = new Settings { Name = "Ana \"ქ\" & Bo", ApplicationId = "123456789012345678", On = true, Look = Look.Dark, Logo = "https://a.b/c.png", KnowsAboutTray = true, WelcomeSeen = true };
     mine.Save(file);
     (mine with { On = false }).Save(file);
     Equal(mine with { On = false }, Settings.Load(file));
@@ -136,10 +142,10 @@ Test("every state has plain words", () =>
 {
     foreach (State state in Enum.GetValues(typeof(State)))
     {
-        var status = new Status(state, Mood.Waiting, null, "Why.");
-        True(status.Title.Length is > 0 and <= 45, $"{state} doesn't fit in the tray");
-        True(status.Advice("Ana").Length > 0, $"{state} has no advice");
-        True(!(status.Title + status.Advice("Ana")).Contains("\u2014"), $"{state} has a long dash");
+        var status = new Status(state);
+        True(status.Headline.Length is > 0 and <= 45, $"{state} doesn't fit in the tray");
+        True(status.Advice.Length > 0, $"{state} has no advice");
+        True(!(status.Headline + status.Advice).Contains("\u2014"), $"{state} has a long dash");
     }
 });
 
@@ -174,7 +180,7 @@ Test("connects, answers pings, shows a card and notices Discord closing", async 
         ? PretendDiscord.Ready.Concat(Frames.EncodeRaw(Op.Ping, Encoding.UTF8.GetBytes("{\"n\":1}"))).ToArray()
         : PretendDiscord.Friendly(frame));
     using var link = await DiscordLink.OpenAsync("123", pipe);
-    Equal(null, await link.ShowAsync(Card.Activity(Mood.Working, "Ana", now)));
+    Equal(null, await link.ShowAsync(Card.Activity(Mood.Working, "Ana", "", now)));
     Equal("{\"v\":1,\"client_id\":\"123\"}", Encoding.UTF8.GetString(discord.Heard[0].Body));
     await Until(() => discord.Heard.Any(frame => frame.Kind == Op.Pong && frame.Read().Number("n") == 1), "the ping was answered");
     Equal(new[] { "Claude is working" }, discord.Cards);
@@ -189,7 +195,7 @@ Test("explains a refused number, a refused card and a closed Discord", async () 
     Equal(Trouble.NotOpen, ((DiscordException)await Throws(() => DiscordLink.OpenAsync("123", pipe))).Trouble);
     using (new PretendDiscord(pipe, 0, _ => Refusal())) Equal(Trouble.UnknownId, ((DiscordException)await Throws(() => DiscordLink.OpenAsync("123", pipe))).Trouble);
     using (new PretendDiscord(pipe + "b", 0, _ => Frames.EncodeRaw(Op.Frame, Encoding.UTF8.GetBytes("rubbish"))))
-        Equal(Trouble.Other, ((DiscordException)await Throws(() => DiscordLink.OpenAsync("123", pipe + "b"))).Trouble);
+        Equal(Trouble.NoAnswer, ((DiscordException)await Throws(() => DiscordLink.OpenAsync("123", pipe + "b"))).Trouble);
     using var strict = new PretendDiscord(pipe + "c", 9, frame => frame.Kind == Op.Handshake ? PretendDiscord.Ready
         : Encoded(@"{""cmd"":""SET_ACTIVITY"",""evt"":""ERROR"",""data"":{""code"":4000,""message"":""Too long""}}"));
     using var link = await DiscordLink.OpenAsync("123", pipe + "c");
@@ -282,7 +288,24 @@ Test("a refused card is explained", async () =>
     using var discord = new PretendDiscord(pipe, 0, frame => frame.Kind == Op.Handshake ? PretendDiscord.Ready
         : Encoded(@"{""cmd"":""SET_ACTIVITY"",""evt"":""ERROR"",""data"":{""message"":""No""}}"));
     using var keeper = Watch(ana, () => Mood.Working, pipe, out var states);
-    await Until(() => states.LastOrDefault() is { State: State.Refused, Detail: "No" }, "refused");
+    await Until(() => states.LastOrDefault()?.State == State.CardRefused, "refused");
+    keeper.Use(ana with { Logo = "https://a.b/c.png" });
+    await Until(() => discord.Cards.Count == 2, "a new logo is tried");
+    var assets = (IDictionary<string, object?>)PretendDiscord.Activity(discord.Heard.Last()).Get("assets")!;
+    Equal("https://a.b/c.png", assets.Text("large_image"));
+});
+
+Test("says so when Claude's files can't be read, and when something is missing", async () =>
+{
+    var pipe = NewPipe();
+    var broken = false;
+    using var discord = new PretendDiscord(pipe, 0, PretendDiscord.Friendly);
+    using var keeper = Watch(ana, () => broken ? throw new IOException("No") : Mood.Working, pipe, out var states);
+    await Until(() => states.LastOrDefault()?.IsOn == true, "on");
+    broken = true;
+    await Until(() => states.Last().State == State.CantLook && discord.Lost == 1, "the old card went away");
+    keeper.Use(ana with { Name = "" });
+    await Until(() => states.Last().State == State.NotSetUp, "almost ready");
 });
 
 Console.WriteLine($"\n{Passed} passed, {Failed} failed");

@@ -92,6 +92,7 @@ try {
   await until('one busy Claude: "Claude is working"', newest('Claude is working'));
   const card = cards()[0];
   assert.equal(card.name, 'Claude');
+  assert.match(card.assets.large_image, /icon\.png\?v=2$/);
   assert.ok(Math.abs(Date.now() - card.timestamps.start) < 60_000);
   const second = startClaude();
   await until('two busy: "Ana is swarming agents in Claude"', newest('Ana is swarming agents in Claude'));

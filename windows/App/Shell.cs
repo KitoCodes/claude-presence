@@ -35,7 +35,7 @@ internal sealed class Shell : IDisposable
         catch (Exception error) when (error is UnauthorizedAccessException or System.Security.SecurityException) { } // It keeps the old place.
         Refresh();
         keeper.Start();
-        if (!quietly || !desk.Settings.IsComplete) ShowWindow();
+        if (!quietly) ShowWindow();
     }
 
     private void Refresh()

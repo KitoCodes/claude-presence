@@ -1,9 +1,7 @@
 // The everyday page: the card, what is happening, and the few things you can change.
 using System;
 using System.Windows;
-using System.Windows.Automation.Peers;
 using System.Windows.Controls;
-using System.Windows.Media;
 using System.Windows.Threading;
 
 namespace ClaudePresence;
@@ -22,6 +20,7 @@ public partial class HomeView : UserControl
         InitializeComponent();
         NameBox.Text = desk.Settings.Name;
         IdBox.Text = desk.Settings.ApplicationId;
+        LogoBox.Text = desk.Settings.Logo;
         typing.Stop();
         clock.Tick += (_, _) => ShowPreview();
         typing.Tick += (_, _) => UseTyped();
@@ -33,20 +32,11 @@ public partial class HomeView : UserControl
     internal void Refresh()
     {
         var (settings, status) = (desk.Settings, desk.Status);
-        Caption.Text = status.IsOn ? "On your profile now" : "Not on your profile right now";
-        Headline.Text = status.Title;
-        var advice = status.Advice(settings.Name);
-        if (Advice.Text != advice)
-        {
-            Advice.Text = advice;
-            UIElementAutomationPeer.FromElement(Advice)?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
-        }
-        if (status.NeedsHelp) Dot.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, "Bad");
-        else if (status.State is State.Off or State.Checking) Dot.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, "Edge");
-        else Dot.Fill = new SolidColorBrush((Color)ColorConverter.ConvertFromString(status.IsOn ? "#2DBE6C" : "#E0A030"));
-
+        Band.SetResourceReference(BackgroundProperty, status.IsOn ? "Live" : "Resting");
+        Caption.Text = status.IsOn ? "What your friends see" : "An example. Friends see nothing right now.";
+        OwnLogo.Visibility = settings.Logo.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+        Now.Show(status);
         Power.IsChecked = settings.On;
-        Power.IsEnabled = settings.IsComplete;
         SignIn.IsChecked = desk.OpensAtSignIn;
         SystemLook.IsChecked = settings.Look == Look.System;
         LightLook.IsChecked = settings.Look == Look.Light;
@@ -57,34 +47,44 @@ public partial class HomeView : UserControl
 
     private void ShowPreview()
     {
-        var status = desk.Status;
-        var elapsed = status.IsOn && status.OpenedAt is { } opened ? DateTimeOffset.UtcNow - opened : TimeSpan.Zero;
-        Preview.Show(status.Mood ?? Mood.Working, desk.Settings.Name, elapsed);
-        Preview.Opacity = status.IsOn ? 1 : 0.6;
+        var (name, status) = (desk.Settings.Name.Length > 0 ? desk.Settings.Name : "Ana", desk.Status);
+        if (status is { IsOn: true, Mood: { } mood, OpenedAt: { } opened }) Preview.Show(mood, name, DateTimeOffset.UtcNow - opened);
+        else Preview.Show(Mood.Working, name, TimeSpan.FromSeconds(754));
     }
 
     private void Typed(object sender, TextChangedEventArgs e)
     {
         if (!IsInitialized) return;
+        LogoExample.Visibility = LogoBox.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
         typing.Stop();
         typing.Start(); // Wait until they stop typing.
     }
 
     private void LeftBox(object sender, RoutedEventArgs e) => UseTyped();
 
-    /// <summary>Keeps the last good name and number while something can't be right.</summary>
+    /// <summary>Keeps the last good words while something can't be right.</summary>
     internal void UseTyped()
     {
         typing.Stop();
         NameProblem.Text = Entry.NameProblem(NameBox);
         IdProblem.Text = Entry.IdProblem(IdBox);
-        var name = NameProblem.Text.Length == 0 ? Entry.Name(NameBox) : desk.Settings.Name;
-        var id = IdProblem.Text.Length == 0 ? Entry.Id(IdBox) : desk.Settings.ApplicationId;
-        desk.Change(now => now with { Name = name, ApplicationId = id });
+        LogoProblem.Text = Entry.LogoProblem(LogoBox);
+        var (name, id, logo) = (Entry.Name(NameBox), Entry.Id(IdBox), Entry.Logo(LogoBox));
+        desk.Change(now => now with
+        {
+            Name = Settings.IsName(name) ? name : now.Name,
+            ApplicationId = Settings.IsApplicationId(id) ? id : now.ApplicationId,
+            Logo = LogoProblem.Text.Length == 0 ? logo : now.Logo,
+        });
     }
 
     // Screen readers flip a switch without clicking it, so these listen for the change itself.
-    private void PowerTurned(object sender, RoutedEventArgs e) => desk.Change(now => now with { On = Power.IsChecked == true });
+    private void PowerTurned(object sender, RoutedEventArgs e)
+    {
+        if (Power.IsChecked == desk.Settings.On) return;
+        UseTyped();
+        desk.Change(now => now with { On = Power.IsChecked == true });
+    }
 
     private void SignInTurned(object sender, RoutedEventArgs e)
     {

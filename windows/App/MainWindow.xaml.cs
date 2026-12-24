@@ -1,4 +1,4 @@
-// The one window: a short setup the first time, the home page after that.
+// The one window: a short welcome the first time, the everyday page after that.
 using System;
 using System.Runtime.InteropServices;
 using System.Windows;
@@ -22,8 +22,8 @@ public partial class MainWindow : Window
         MaxHeight = SystemParameters.WorkArea.Height;
         using (var icon = GetType().Assembly.GetManifestResourceStream("app.ico"))
             Icon = BitmapFrame.Create(icon!, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
-        if (desk.Settings.IsComplete) GoHome();
-        else Root.Child = new SetupView(desk, GoHome);
+        if (desk.Settings.WelcomeSeen || desk.Settings.IsComplete) GoHome();
+        else Root.Child = new WelcomeView(desk, WelcomeDone);
         SizeChanged += (_, _) => StayOnScreen();
     }
 
@@ -35,6 +35,12 @@ public partial class MainWindow : Window
         var pixels = VisualTreeHelper.GetDpi(this).DpiScaleY;
         MaxHeight = screen.Height / pixels;
         Top = Math.Max(screen.Top / pixels, Math.Min(Top, screen.Bottom / pixels - ActualHeight));
+    }
+
+    private void WelcomeDone()
+    {
+        desk.Change(now => now with { WelcomeSeen = true });
+        GoHome();
     }
 
     private void GoHome() => Root.Child = new HomeView(desk, quit);

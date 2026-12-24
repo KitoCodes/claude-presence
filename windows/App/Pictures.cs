@@ -26,43 +26,39 @@ internal static class Pictures
             var ana = Ana with { Look = look };
             void Page(string name, FrameworkElement view) => Save(view, Path.Combine(folder, $"{name}-{look.ToString().ToLowerInvariant()}.png"));
 
-            foreach (var (name, status) in new (string, Status)[]
+            foreach (Mood mood in Enum.GetValues(typeof(Mood))) Page($"window-{mood.ToString().ToLowerInvariant()}", Home(ana, On(mood)));
+            foreach (State state in Enum.GetValues(typeof(State)))
             {
-                ("home-working", On(Mood.Working, 754)),
-                ("home-waiting", On(Mood.Waiting, 1208)),
-                ("home-swarming", On(Mood.Swarming, 5025)),
-                ("home-discord-closed", new Status(State.DiscordClosed, Mood.Working)),
-                ("home-unknown-number", new Status(State.UnknownId, Mood.Working)),
-                ("home-claude-closed", new Status(State.ClaudeClosed)),
-                ("home-kept-out", new Status(State.DiscordKeptOut)),
-                ("home-refused", new Status(State.Refused, Mood.Working, null, "child \"activity\" fails")),
-                ("home-trouble", new Status(State.Trouble, null, null, "Discord did not answer.")),
-                ("home-checking", new Status(State.Checking, Mood.Working)),
-            }) Page(name, Home(ana, status));
+                if (state != State.On) Page($"window-{state.ToString().ToLowerInvariant()}", Home(ana with { On = state != State.Off }, new Status(state)));
+            }
+            Page("window-long-name", Home(ana with { Name = "Maximiliana Konstantina von Hohenzollern", Logo = "https://example.com/my-own-logo.png" }, On(Mood.Swarming)));
 
-            Page("home-off", Home(ana with { On = false }, new Status(State.Off, Mood.Working)));
-            Page("home-long-name", Home(ana with { Name = "Maximiliana Konstantina von Hohenzollern" }, On(Mood.Swarming, 754)));
-
-            var mistakes = Home(ana, On(Mood.Working, 754));
-            mistakes.NameBox.Text = " ";
+            var mistakes = Home(ana, On(Mood.Working));
+            mistakes.NameBox.Text = new string('a', 41);
             mistakes.IdBox.Text = "12345";
+            mistakes.LogoBox.Text = "my picture";
             mistakes.UseTyped();
             mistakes.GuideButton.IsChecked = true;
-            Page("home-mistakes-and-guide", mistakes);
+            Page("window-mistakes-and-guide", mistakes);
 
-            var setup = new SetupView(DeskWith(new Settings { Look = look }, new Status(State.NotSetUp)), () => { });
-            Page("setup-1", setup);
-            setup.NextClicked(setup, new RoutedEventArgs());
-            Page("setup-1-mistake", setup);
-            setup.NameBox.Text = "Ana";
-            setup.NextClicked(setup, new RoutedEventArgs());
-            Page("setup-2", setup);
-            setup.IdBox.Text = "my number";
-            setup.NextClicked(setup, new RoutedEventArgs());
-            Page("setup-2-mistake", setup);
-            setup.IdBox.Text = " 123456789012345678 ";
-            setup.NextClicked(setup, new RoutedEventArgs());
-            Page("setup-3", setup);
+            var welcome = new WelcomeView(DeskWith(new Settings { Look = look }, new Status(State.ClaudeClosed)), () => { });
+            Page("welcome-hello", welcome);
+            welcome.Go(1);
+            Page("welcome-name-empty", welcome);
+            welcome.NameBox.Text = new string('a', 41);
+            Page("welcome-name-mistake", welcome);
+            welcome.NameBox.Text = "Ana";
+            Page("welcome-name", welcome);
+            welcome.Go(2);
+            welcome.IdBox.Text = "my number";
+            Page("welcome-id-mistake", welcome);
+            welcome.IdBox.Text = " 123456789012345678 ";
+            Page("welcome-id", welcome);
+            welcome.Go(3);
+            Page("welcome-switch", welcome);
+            var ready = new WelcomeView(DeskWith(ana, On(Mood.Working)), () => { });
+            ready.Go(3);
+            Page("welcome-on", ready);
 
             foreach (var mood in Enum.GetValues(typeof(Mood)).Cast<Mood>())
             {
@@ -74,7 +70,7 @@ internal static class Pictures
         return 0;
     }
 
-    private static Status On(Mood mood, int seconds) => new(State.On, mood, DateTimeOffset.UtcNow.AddSeconds(-seconds));
+    private static Status On(Mood mood) => new(State.On, mood, DateTimeOffset.UtcNow.AddSeconds(-754));
 
     private static Desk DeskWith(Settings settings, Status status)
     {

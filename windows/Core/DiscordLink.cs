@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 
 namespace ClaudePresence;
 
-internal enum Trouble { NotOpen, KeptOut, UnknownId, Other }
+internal enum Trouble { NotOpen, KeptOut, UnknownId, NoAnswer }
 
 internal sealed class DiscordException : Exception
 {
@@ -43,7 +43,7 @@ internal sealed class DiscordLink : IDisposable
             _ = link.ReadAsync();
             await link.SendAsync(Frames.Encode(Op.Handshake, new Dictionary<string, object?> { ["v"] = 1, ["client_id"] = applicationId })).ConfigureAwait(false);
             if (await Task.WhenAny(link.ready.Task, Task.Delay(ReadyTimeout)).ConfigureAwait(false) != link.ready.Task)
-                throw new DiscordException(Trouble.Other, "Discord did not answer.");
+                throw new DiscordException(Trouble.NoAnswer, "Discord did not answer.");
             await link.ready.Task.ConfigureAwait(false);
             return link;
         }
@@ -106,7 +106,7 @@ internal sealed class DiscordLink : IDisposable
             // A refusal that is already on its way in explains more than "the pipe is closed".
             await Task.WhenAny(ready.Task, Task.Delay(500)).ConfigureAwait(false);
             Dispose();
-            if (!ready.Task.IsFaulted) throw new DiscordException(Trouble.Other, "Discord closed the connection.");
+            if (!ready.Task.IsFaulted) throw new DiscordException(Trouble.NotOpen, "Discord closed the connection.");
         }
         finally
         {
@@ -116,7 +116,7 @@ internal sealed class DiscordLink : IDisposable
 
     private async Task ReadAsync()
     {
-        var problem = new DiscordException(Trouble.Other, "Discord closed the connection.");
+        var problem = new DiscordException(Trouble.NotOpen, "Discord closed the connection.");
         try
         {
             var buffer = new byte[16 * 1024];
@@ -137,7 +137,7 @@ internal sealed class DiscordLink : IDisposable
         }
         catch (Exception)
         {
-            problem = new DiscordException(Trouble.Other, "Discord sent something this app can't read.");
+            problem = new DiscordException(Trouble.NoAnswer, "Discord sent something this app can't read.");
         }
         ready.TrySetException(problem);
         _ = ready.Task.Exception; // Seen, even if nobody is waiting any more.
@@ -156,7 +156,7 @@ internal sealed class DiscordLink : IDisposable
         {
             var message = body.Text("message") ?? "Discord closed the connection.";
             var unknown = body.Number("code") == InvalidClientId || message.IndexOf("client id", StringComparison.OrdinalIgnoreCase) >= 0;
-            throw new DiscordException(unknown ? Trouble.UnknownId : Trouble.Other, message);
+            throw new DiscordException(unknown ? Trouble.UnknownId : Trouble.NoAnswer, message);
         }
         if (body.Text("evt") == "READY") ready.TrySetResult(true);
         else if (body.Text("evt") == "ERROR")

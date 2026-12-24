@@ -18,7 +18,7 @@ internal sealed class Desk
     }
 
     public Settings Settings { get; private set; }
-    public Status Status { get; private set; } = new(State.Checking);
+    public Status Status { get; private set; } = new(State.Connecting);
 
     /// <summary>What went wrong with the last change, or an empty text.</summary>
     public string Problem { get; private set; } = "";

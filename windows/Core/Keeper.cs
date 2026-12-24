@@ -15,13 +15,14 @@ internal sealed class Keeper : IDisposable
     private readonly object gate = new();
     private Settings settings;
     private volatile DiscordLink? link;
-    private Status status = new(State.Checking);
+    private Status status = new(State.Connecting);
     private Task running = Task.CompletedTask;
 
     private string linkedId = "", acceptedId = "", refusedId = "";
     private DateTimeOffset? openedAt;
     private DateTimeOffset lastSent, refusedAt;
-    private string? shown, refusal;
+    private (string Words, string Logo)? shown;
+    private string? refusal;
     private Mood shownMood;
 
     /// <param name="pace">Tests run faster than real life. Discord allows about five changes every 20 seconds.</param>
@@ -60,12 +61,12 @@ internal sealed class Keeper : IDisposable
             catch (DiscordException error)
             {
                 Drop();
-                next = new Status(Explain(error.Trouble), Peek(), null, error.Message);
+                next = new Status(Explain(error.Trouble));
             }
-            catch (Exception error)
+            catch (Exception)
             {
-                Drop();
-                next = new Status(State.Trouble, null, null, error.Message);
+                Drop(); // An old card could say something that isn't true any more.
+                next = new Status(State.CantLook);
             }
             if (stop.IsCancellationRequested) break;
             if (next != status)
@@ -89,25 +90,19 @@ internal sealed class Keeper : IDisposable
     private static State Explain(Trouble trouble) => trouble switch
     {
         Trouble.NotOpen => State.DiscordClosed,
-        Trouble.KeptOut => State.DiscordKeptOut,
+        Trouble.KeptOut => State.KeptOut,
         Trouble.UnknownId => State.UnknownId,
-        _ => State.Trouble,
+        _ => State.NoAnswer,
     };
-
-    private Mood? Peek()
-    {
-        try { return look(); }
-        catch (Exception) { return null; }
-    }
 
     private async Task<Status> StepAsync(Settings now)
     {
-        if (!now.IsComplete || !now.On)
+        if (!now.On || !now.IsComplete)
         {
             Drop();
             openedAt = null;
             refusedId = "";
-            return new Status(now.IsComplete ? State.Off : State.NotSetUp, Peek());
+            return new Status(now.On ? State.NotSetUp : State.Off);
         }
         var id = now.ApplicationId;
         if (link is { } old && (!old.IsOpen || linkedId != id)) Drop();
@@ -124,7 +119,7 @@ internal sealed class Keeper : IDisposable
         }
         if (link == null)
         {
-            if (refusedId == id && DateTimeOffset.UtcNow - refusedAt < afterRefusal) return new Status(State.UnknownId, mood);
+            if (refusedId == id && DateTimeOffset.UtcNow - refusedAt < afterRefusal) return new Status(State.UnknownId);
             try
             {
                 link = await DiscordLink.OpenAsync(id, pipeName).ConfigureAwait(false);
@@ -133,7 +128,7 @@ internal sealed class Keeper : IDisposable
             {
                 refusedId = id;
                 refusedAt = DateTimeOffset.UtcNow;
-                return new Status(State.UnknownId, mood);
+                return new Status(State.UnknownId);
             }
             if (stop.IsCancellationRequested) return status;
             linkedId = acceptedId = id;
@@ -145,22 +140,22 @@ internal sealed class Keeper : IDisposable
             return new Status(State.ClaudeClosed);
         }
 
-        var wanted = Card.Words(visible, now.Name);
+        var wanted = (Card.Words(visible, now.Name), now.Logo);
         if (wanted != shown)
         {
             if (DateTimeOffset.UtcNow - lastSent < betweenCards)
-                return shown == null ? new Status(State.Checking, mood) : Showing();
-            refusal = await link.ShowAsync(Card.Activity(visible, now.Name, openedAt!.Value)).ConfigureAwait(false);
+                return shown == null ? new Status(State.Connecting) : Showing();
+            refusal = await link.ShowAsync(Card.Activity(visible, now.Name, now.Logo, openedAt!.Value)).ConfigureAwait(false);
             lastSent = DateTimeOffset.UtcNow;
             shown = wanted;
             shownMood = visible;
-            if (link is not { IsOpen: true }) throw new DiscordException(Trouble.Other, "Discord closed the connection.");
+            if (link is not { IsOpen: true }) throw new DiscordException(Trouble.NotOpen, "Discord closed the connection.");
         }
         return Showing();
     }
 
     private Status Showing() =>
-        refusal == null ? new Status(State.On, shownMood, openedAt) : new Status(State.Refused, shownMood, null, refusal);
+        refusal == null ? new Status(State.On, shownMood, openedAt) : new Status(State.CardRefused);
 
     private void Drop()
     {
