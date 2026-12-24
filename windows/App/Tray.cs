@@ -43,7 +43,7 @@ internal sealed class Tray : IDisposable
     }
 
     public void SayStillHere() => icon.ShowBalloonTip(
-        5000, "Claude Presence is still on", "Find it by the clock, in the system tray. To take the card away, choose Quit there.", ToolTipIcon.None);
+        5000, "Claude Presence is still on", "It lives by the clock. If you don't see it, press the small arrow there. Right-click it to quit.", ToolTipIcon.None);
 
     public void Dispose()
     {

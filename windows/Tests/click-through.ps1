@@ -79,7 +79,16 @@ try {
 
   $script:window.GetCurrentPattern([System.Windows.Automation.WindowPattern]::Pattern).Close()
   Until 'closing was remembered' { (Saved).knowsAboutTray } | Out-Null
-  Start-Sleep 1
+  # Windows 11 keeps new icons behind the small arrow by the clock. Only a picture to look at, so no arrow is fine.
+  $isArrow = New-Object System.Windows.Automation.PropertyCondition ($ae::NameProperty), 'Show Hidden Icons'
+  $arrow = $ae::RootElement.FindFirst('Descendants', $isArrow)
+  if ($arrow) {
+    $place = $arrow.Current.BoundingRectangle
+    [System.Windows.Forms.Cursor]::Position = New-Object System.Drawing.Point ([int]($place.X + $place.Width / 2)), ([int]($place.Y + $place.Height / 2))
+    Add-Type -Namespace Test -Name Mouse -MemberDefinition '[DllImport("user32.dll")] public static extern void mouse_event(int what, int x, int y, int data, int extra);'
+    [Test.Mouse]::mouse_event(2, 0, 0, 0, 0); [Test.Mouse]::mouse_event(4, 0, 0, 0, 0)
+  }
+  Start-Sleep 2
   Snap 'tray'
   if ($app.HasExited) { throw 'Closing the window quit the app' }
   $quit = Start-Process $Exe '--quit' -PassThru -Wait
