@@ -77,7 +77,7 @@ import Foundation
     let expected: NSDictionary = ["name": "Claude", "details": "Claude is working", "assets": ["large_image": "https://a.b/c.png", "large_text": "Claude Code"],
                                   "timestamps": ["start": 1_234_500], "instance": false]
     check("the card says only that Claude is working, never on what", expected.isEqual(to: activity))
-    check("the usual logo is the one in this project", Card(mood: .working, name: "Ana", logo: nil).logo.hasSuffix("KitoCodes/claude-presence/main/docs/icon.png"))
+    check("the usual logo is the one in this project", Card(mood: .working, name: "Ana", logo: nil).logo.hasSuffix("KitoCodes/claude-presence/main/docs/icon.png?v=2"))
 
     check("a name of 1 to 40 letters", Settings.name(from: "A") == "A" && Settings.name(from: String(repeating: "a", count: 40)) != nil)
     check("no empty name, and not 41 letters", Settings.name(from: "  ") == nil && Settings.name(from: String(repeating: "a", count: 41)) == nil)

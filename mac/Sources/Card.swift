@@ -6,7 +6,7 @@ enum Mood: CaseIterable { case working, swarming, waiting }
 /// Everything Discord gets to see. It never says what Claude is working on.
 struct Card: Equatable {
     static let title = "Claude"
-    static let defaultLogo = "https://raw.githubusercontent.com/KitoCodes/claude-presence/main/docs/icon.png"
+    static let defaultLogo = "https://raw.githubusercontent.com/KitoCodes/claude-presence/main/docs/icon.png?v=2"
 
     var words: String
     var logo: String
