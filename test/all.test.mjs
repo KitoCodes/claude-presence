@@ -1,14 +1,13 @@
 // Run with: node --test
 import assert from 'node:assert/strict';
-import { mkdtemp, rmdir } from 'node:fs/promises';
+import { execFile } from 'node:child_process';
+import { mkdir, mkdtemp, rm, rmdir, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { existsSync } from 'node:fs';
 import { makeCard } from '../src/card.mjs';
 import { look, parseProcesses } from '../src/claude.mjs';
-import { describe, kindOfWork, modelName, pictures } from '../src/details.mjs';
 import { connectToDiscord, decode, encode } from '../src/discord.mjs';
 
 const NOW = Date.parse('Wed Dec 23 12:00:00 2026 UTC');
@@ -16,7 +15,7 @@ const START = 'Wed Dec 23 10:00:00 2026';
 const app = [1, { start: 0, command: '/Applications/Claude.app/Contents/MacOS/Claude' }];
 const terminal = [2, { start: Date.parse(`${START} UTC`), command: 'claude' }];
 const session = (status, minutesAgo = 0) => ({ pid: 2, status, procStart: START, statusUpdatedAt: NOW - minutesAgo * 60_000 });
-const decide = (sessions, processes) => look(sessions, new Map(processes), NOW)?.mood ?? null;
+const decide = (sessions, processes) => look(sessions, new Map(processes), NOW);
 
 test('busy means working, everything else means your turn', () => {
   assert.equal(decide([session('busy', 300)], [app, terminal]), 'working');
@@ -49,61 +48,16 @@ test('messages survive being cut anywhere', () => {
   }
 });
 
-test('the newest working chat comes first, and only a fresh question counts', () => {
-  const see = (...sessions) => look(sessions, new Map([app, terminal]), NOW);
-  assert.deepEqual(see(session('busy', 9), session('busy', 1)).busy.map((chat) => (NOW - chat.statusUpdatedAt) / 60_000), [1, 9]);
-  assert.equal(see(session('waiting', 5)).hasQuestion, true);
-  assert.equal(see(session('waiting', 90)).hasQuestion, false);
-});
-const words = (claude, options) => makeCard({ busy: [], hasQuestion: false, ...claude }, options);
-const picture = (card) => card.assets.large_image.split('/').at(-1);
 test('the card uses your name when you give one', () => {
-  assert.equal(words({ mood: 'waiting' }, { name: 'Ana' }).details, 'Claude is waiting for Ana');
-  assert.equal(words({ mood: 'waiting' }).details, 'Claude is waiting for its human');
-  assert.equal(words({ mood: 'swarming' }, { name: 'Ana' }).details, 'Ana is swarming agents in Claude');
-  assert.equal(words({ mood: 'swarming' }).details, 'Swarming agents in Claude');
+  assert.equal(makeCard('waiting', { name: 'Ana' }).details, 'Claude is waiting for Ana');
+  assert.equal(makeCard('waiting').details, 'Claude is waiting for its human');
+  assert.equal(makeCard('swarming', { name: 'Ana' }).details, 'Ana is swarming agents in Claude');
+  assert.equal(makeCard('swarming').details, 'Swarming agents in Claude');
 });
-test('detailed mode adds a line and a picture, and leaves out what it does not know', () => {
-  const working = { mood: 'working', busy: [{}] };
-  const details = { doing: 'Editing Swift', picture: 'swift', model: 'Opus 5.6' };
-  const card = words(working, { detailed: true, details });
-  assert.deepEqual([card.state, picture(card)], ['Editing Swift · Opus 5.6', 'swift.png']);
-  const unknown = words(working, { detailed: true, details: null });
-  assert.deepEqual([unknown.state, picture(unknown)], [undefined, 'working.png']);
-  assert.equal(words({ mood: 'swarming', busy: [{}, {}, {}] }, { detailed: true }).state, '3 chats at once');
-  const question = words({ mood: 'waiting', hasQuestion: true }, { detailed: true });
-  assert.deepEqual([question.state, picture(question)], ['It has a question', 'question.png']);
-  assert.equal(words({ mood: 'waiting', hasQuestion: true }).state, undefined);
-});
-test('every picture the card can ask for exists', () => {
-  for (const name of [...pictures, 'working', 'waiting', 'swarming', 'question', 'logo']) {
-    assert.ok(existsSync(new URL(`../docs/card/${name}.png`, import.meta.url)), name);
-  }
-});
-test('model names are short, and strange ones are left out', () => {
-  assert.equal(modelName('claude-opus-5-6'), 'Opus 5.6');
-  assert.equal(modelName('claude-haiku-4-5-20251001'), 'Haiku 4.5');
-  assert.equal(modelName('claude-sonnet-4-20250514'), 'Sonnet 4');
-  for (const id of ['<synthetic>', 'secret-model', undefined]) assert.equal(modelName(id), undefined);
-});
-
-const asked = (text) => ({ type: 'user', message: { content: text } });
-const used = (name, input = {}) => ({ type: 'assistant', message: { model: 'claude-opus-5-6', content: [{ type: 'tool_use', name, input }] } });
-const answer = { type: 'user', message: { content: [{ type: 'tool_result', content: 'ok' }] } };
-const chat = (...entries) => describe(entries.map((entry) => JSON.stringify(entry)).join('\n'));
-test('says what the newest known tool does', () => {
-  assert.deepEqual(chat(asked('hi'), used('Read'), answer, used('Edit'), answer, used('TodoWrite')), { doing: 'Editing files', picture: 'editing', model: 'Opus 5.6' });
-  assert.equal(chat(used('Edit'), answer, asked('something new')).doing, 'Thinking');
-  assert.equal(chat({ ...used('Edit'), isSidechain: true }).doing, 'Thinking');
-  assert.equal(describe('cut off"}\n' + JSON.stringify(used('Bash')) + '\n{"half').doing, 'Running commands');
-  assert.deepEqual(describe('null\n7\n'), { doing: 'Thinking', picture: 'thinking', model: undefined });
-  assert.equal(kindOfWork({ name: 'mcp__Claude_Browser__navigate' }).doing, 'Using a browser');
-  assert.deepEqual(kindOfWork({ name: 'Read', input: { file_path: '/a/App.TSX' } }), { doing: 'Reading React', picture: 'react' });
-  assert.equal(kindOfWork({ name: 'Edit', input: { file_path: '/a/notes.constructor' } }).doing, 'Editing files');
-});
-test('nothing written in a chat can reach the card', () => {
-  const seen = JSON.stringify(chat(asked('SECRET'), used('Edit', { file_path: '/SECRET/SECRET.SECRET' }), used('Bash', { command: 'SECRET' }), used('mcp__SECRET__SECRET', { file: 'SECRET' })));
-  assert.ok(!seen.includes('SECRET'));
+test('the card says only that Claude is working, never on what', () => {
+  assert.deepEqual(makeCard('working', { logo: 'https://a.b/c.png' }), {
+    name: 'Claude', details: 'Claude is working', assets: { large_image: 'https://a.b/c.png', large_text: 'Claude Code' },
+  });
 });
 
 async function fakeDiscord(t, answer) {
@@ -134,4 +88,31 @@ test('explains a refused ID and a closed Discord', async (t) => {
   const { folder } = await fakeDiscord(t, (socket) => socket.write(encode(2, { code: 4000, message: 'Invalid Client ID' })));
   await assert.rejects(connectToDiscord('123', { folder }), /Invalid Client ID/);
   await assert.rejects(connectToDiscord('123', { folder: join(folder, 'none') }), /not open/);
+});
+
+test('the installer says what really happened', async (t) => {
+  const home = await mkdtemp(join(tmpdir(), 'claude-presence-'));
+  t.after(() => rm(home, { recursive: true }));
+  await mkdir(join(home, 'Library/Logs'), { recursive: true });
+  await writeFile(join(home, 'Library/Logs/claude-presence.log'), 'Showing: an old line\n');
+  // Stands in for macOS: "starting" the helper only writes the line it would have logged.
+  await writeFile(join(home, 'launchctl'), `#!/bin/bash
+echo "$1" >> "$HOME/calls"
+[[ "$1" != print ]] || exit 1
+[[ "$1" != bootstrap ]] || echo "$NEWS" >> "$HOME/Library/Logs/claude-presence.log"
+`, { mode: 0o755 });
+  const install = (news) => new Promise((resolve) => {
+    execFile('./install.sh', ['123456789012345678', '--name', 'Ana & Bo'], {
+      cwd: join(import.meta.dirname, '..'),
+      env: { ...process.env, HOME: home, NEWS: news, PATH: `${home}:${process.env.PATH}` },
+    }, (error, stdout, stderr) => resolve({ code: error?.code ?? 0, text: stdout + stderr }));
+  });
+  const on = await install('Showing: Claude is working');
+  assert.equal(on.code, 0);
+  assert.match(on.text, /The card is on/);
+  assert.match((await install('Discord is not open')).text, /Open the Discord app/);
+  const wrong = await install('Invalid Client ID');
+  assert.equal(wrong.code, 1);
+  assert.match(wrong.text, /doesn't know that number/);
+  assert.doesNotMatch(wrong.text, /The card is on/);
 });

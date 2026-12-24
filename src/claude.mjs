@@ -29,18 +29,16 @@ function isAlive(session, processes) {
 }
 
 /**
- * Returns null when Claude is closed, else `{ mood, busy, hasQuestion }`.
- * `mood` is 'swarming', 'working' or 'waiting'. `busy` holds the working chats, newest first.
+ * Returns 'swarming', 'working' or 'waiting', or null when Claude is closed.
  */
 export function look(sessions, processes, now) {
   const alive = sessions.filter((session) => isAlive(session, processes));
-  const busy = alive.filter(({ status }) => status === 'busy').sort((a, b) => b.statusUpdatedAt - a.statusUpdatedAt);
+  const busy = alive.filter(({ status }) => status === 'busy').length;
+  if (busy > 0) return busy >= SWARM_SIZE ? 'swarming' : 'working';
   // A terminal left open for days shouldn't keep the card up.
-  const usedLately = alive.filter(({ statusUpdatedAt }) => now - statusUpdatedAt < QUIET_AFTER_MS);
-  const hasQuestion = usedLately.some(({ status }) => status === 'waiting');
-  if (busy.length > 0) return { mood: busy.length >= SWARM_SIZE ? 'swarming' : 'working', busy, hasQuestion };
+  const usedLately = alive.some(({ statusUpdatedAt }) => now - statusUpdatedAt < QUIET_AFTER_MS);
   const appIsOpen = [...processes.values()].some(({ command }) => command === DESKTOP_APP);
-  return appIsOpen || usedLately.length > 0 ? { mood: 'waiting', busy, hasQuestion } : null;
+  return appIsOpen || usedLately ? 'waiting' : null;
 }
 
 async function readSessions() {
@@ -53,8 +51,8 @@ async function readSessions() {
   }
   const sessions = await Promise.all(names.filter((name) => name.endsWith('.json')).map(async (name) => {
     try {
-      const { pid, status, statusUpdatedAt, procStart, sessionId, cwd } = JSON.parse(await readFile(join(SESSIONS, name), 'utf8'));
-      return { pid, status, statusUpdatedAt, procStart, sessionId, cwd };
+      const { pid, status, statusUpdatedAt, procStart } = JSON.parse(await readFile(join(SESSIONS, name), 'utf8'));
+      return { pid, status, statusUpdatedAt, procStart };
     } catch {
       return null; // Claude was rewriting or removing it; the next look will catch up.
     }

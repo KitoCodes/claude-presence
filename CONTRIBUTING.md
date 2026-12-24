@@ -26,7 +26,7 @@ Tools/pictures.sh
 ## Promises to keep
 
 - It only reads. It never changes Claude's files.
-- It opens chats only in detailed mode.
-- Only fixed words, a model name, a number, and the name and logo you chose can reach the card. Never anything written in a chat.
+- It never opens chats.
+- Only fixed words, and the name and logo you chose, can reach the card. Never what someone is working on.
 - It talks only to the Discord app on the same Mac.
 - When it can't tell, it says less. It never guesses.
