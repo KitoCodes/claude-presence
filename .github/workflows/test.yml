@@ -10,13 +10,12 @@ permissions:
 
 jobs:
   test:
-    runs-on: macos-26
-    timeout-minutes: 15
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
       - name: Run the tests
         run: node --test
-      - name: Check the installer
-        run: bash -n install.sh
-      - name: Draw the pictures
-        run: Tools/pictures.sh

@@ -1,0 +1,21 @@
+name: Mac
+
+# The parts that only a Mac can check. GitHub's Macs can have a long queue, so this is kept apart from the main tests.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  mac:
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run the tests, with the installer
+        run: node --test
+      - name: Draw the pictures
+        run: Tools/pictures.sh

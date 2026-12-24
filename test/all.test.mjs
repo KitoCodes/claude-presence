@@ -90,7 +90,7 @@ test('explains a refused ID and a closed Discord', async (t) => {
   await assert.rejects(connectToDiscord('123', { folder: join(folder, 'none') }), /not open/);
 });
 
-test('the installer says what really happened', async (t) => {
+test('the installer says what really happened', { skip: process.platform !== 'darwin' && 'needs a Mac' }, async (t) => {
   const home = await mkdtemp(join(tmpdir(), 'claude-presence-'));
   t.after(() => rm(home, { recursive: true }));
   await mkdir(join(home, 'Library/Logs'), { recursive: true });
