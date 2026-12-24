@@ -1,0 +1,86 @@
+name: Release
+
+# Push a tag like v1.0.0. This builds the Mac download and puts it in the draft release for that tag.
+# Nobody sees a draft until you press "Publish release" on GitHub.
+# release-windows.yml adds the Windows download to the same draft. Either one may finish first.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 45
+    env:
+      # Optional. Without these secrets the app is not signed by a known developer.
+      SIGN_IDENTITY: ${{ secrets.SIGN_IDENTITY }}
+      NOTARY_KEY_ID: ${{ secrets.NOTARY_KEY_ID }}
+      NOTARY_ISSUER: ${{ secrets.NOTARY_ISSUER }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check that the tag and the VERSION file agree
+        run: |
+          if [[ "$GITHUB_REF_NAME" != "v$(<VERSION)" ]]; then
+            echo "The tag is $GITHUB_REF_NAME, but VERSION says $(<VERSION)."
+            exit 1
+          fi
+      - name: Run the tests
+        run: mac/build.sh test
+      - name: Get ready to sign
+        if: env.SIGN_IDENTITY != ''
+        env:
+          SIGN_CERTIFICATE: ${{ secrets.SIGN_CERTIFICATE }}
+          SIGN_CERTIFICATE_PASSWORD: ${{ secrets.SIGN_CERTIFICATE_PASSWORD }}
+          NOTARY_KEY_CONTENT: ${{ secrets.NOTARY_KEY }}
+        run: |
+          keychain="$RUNNER_TEMP/signing.keychain-db"
+          password=$(uuidgen)
+          printf %s "$SIGN_CERTIFICATE" | base64 --decode > "$RUNNER_TEMP/certificate.p12"
+          security create-keychain -p "$password" "$keychain"
+          security set-keychain-settings -t 3600 "$keychain"
+          security unlock-keychain -p "$password" "$keychain"
+          security import "$RUNNER_TEMP/certificate.p12" -k "$keychain" -P "$SIGN_CERTIFICATE_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$password" "$keychain" > /dev/null
+          security list-keychains -d user -s "$keychain" login.keychain-db
+          rm "$RUNNER_TEMP/certificate.p12"
+          if [[ -n "$NOTARY_KEY_CONTENT" ]]; then
+            printf %s "$NOTARY_KEY_CONTENT" > "$RUNNER_TEMP/notary.p8"
+            echo "NOTARY_KEY=$RUNNER_TEMP/notary.p8" >> "$GITHUB_ENV"
+          fi
+      - name: Build the download
+        run: mac/build.sh dmg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mac
+          path: mac/build/Claude-Presence.dmg
+          if-no-files-found: error
+
+  attach:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    # Two jobs that both find no draft would each make one. Jobs in the same group take turns,
+    # so the job that attaches the Windows download must use this exact group too.
+    concurrency:
+      group: draft-release-${{ github.ref_name }}
+      cancel-in-progress: false
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: mac
+      - name: Make the draft if it isn't there yet
+        run: |
+          gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1 ||
+            gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "Claude Presence ${GITHUB_REF_NAME#v}" --generate-notes
+      - name: Add the Mac download
+        run: gh release upload "$GITHUB_REF_NAME" Claude-Presence.dmg --clobber

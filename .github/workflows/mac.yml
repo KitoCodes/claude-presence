@@ -1,9 +1,10 @@
 name: Mac
 
-# The parts that only a Mac can check. GitHub's Macs can have a long queue, so this is kept apart from the main tests.
+# The Mac app. GitHub's Macs can have a long queue, so this is kept apart from the main tests.
 on:
   push:
-    branches: [main]
+    # "mac-app" is only for while the app is being built. It can go when that branch does.
+    branches: [main, mac-app]
   pull_request:
 
 permissions:
@@ -15,7 +16,11 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - name: Run the tests, with the installer
-        run: node --test
-      - name: Draw the pictures
-        run: Tools/pictures.sh
+        with:
+          persist-credentials: false
+      - name: Run the tests, and try the built app with a pretend Discord
+        run: mac/build.sh test
+      - name: Draw every picture
+        run: mac/build.sh pictures
+      - name: Build the download
+        run: mac/build.sh dmg
