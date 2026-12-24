@@ -8,8 +8,8 @@ labels: bug
 
 **What did you expect to see?**
 
-**macOS version, and the output of `node --version` and `claude --version`:**
+**What did the window say?** (the big words and the sentence under them)
 
-**The last lines of `~/Library/Logs/claude-presence.log`:**
+**Mac or Windows, which version of it, and which version of Claude Presence:**
 
 Pictures of your profile can show your friends' names. Hide anything private first.

@@ -6,80 +6,156 @@ This puts a card on your Discord profile that shows what Claude Code is doing. Y
   <picture><source media="(prefers-color-scheme: dark)" srcset="docs/working-dark.png"><img src="docs/working-light.png" width="300" alt="The card says: Claude is working"></picture>
 </p>
 
+This page is for a Mac. **On Windows?** [Follow the Windows guide](docs/windows.md).
+
+- [Let Claude do it](#let-claude-do-it)
 - [What you need](#what-you-need)
-- [1. Get Node.js](#1-get-nodejs)
-- [2. Download Claude Presence](#2-download-claude-presence)
-- [3. Make a name tag on Discord](#3-make-a-name-tag-on-discord)
-- [4. Turn it on](#4-turn-it-on)
-- [5. See your card](#5-see-your-card)
+- [1. Download](#1-download)
+- [2. Open it the first time](#2-open-it-the-first-time)
+- [3. Set it up](#3-set-it-up)
+- [4. See your card](#4-see-your-card)
 - [Every day](#every-day)
 - [If something goes wrong](#if-something-goes-wrong)
-- [Change it later](#change-it-later)
 - [Get a newer version](#get-a-newer-version)
+- [If you used the old version](#if-you-used-the-old-version)
+- [Build it yourself](#build-it-yourself)
+- [Remove it](#remove-it)
+
+## Let Claude do it
+
+Two ways to install: let Claude do it, or follow the steps below yourself. Both end the same.
+
+1. Open Claude Code on the computer you want the app on. In the Claude app, that's the **Code** tab. In a terminal, type `claude`.
+2. Copy this whole message, paste it in, and send it.
+
+```text
+Install Claude Presence on this computer for me. It's a free app that shows on my Discord profile when Claude is working: https://github.com/KitoCodes/claude-presence
+I'm new to this, so use short, simple words.
+
+1. Check if this is a Mac with macOS 14 or later, or a PC with Windows 10 or 11, and that the Discord app is on it. If not, stop and tell me.
+2. Read https://raw.githubusercontent.com/KitoCodes/claude-presence/main/TUTORIAL.md so you know the steps for my computer.
+3. Tell me in one or two lines what you are about to do, and wait for my OK.
+4. Download the app only from https://github.com/KitoCodes/claude-presence/releases/latest (Claude-Presence.dmg for a Mac, Claude-Presence.exe for Windows). If the file for my computer isn't there, stop and tell me.
+5. Put it where the tutorial says. If a copy is already on this computer, ask me before you replace it.
+6. Open it. If my computer stops it, don't work around that. Show me what to press, as the tutorial explains.
+7. Open https://discord.com/developers/applications for me and guide me while I sign in, read the terms and make my free application. I do those parts myself. I only need the Application ID, which is a public number. Never ask me for a token, a secret or my password.
+8. Help me put the number and my name into the app and turn on "Show my card on Discord". Then check that it says the card is on.
+
+Don't use administrator rights, change security settings, or install anything else. If a step fails, stop and tell me what you saw.
+```
+
+Claude tells you its plan and waits for your OK. A few things you still do yourself:
+
+- If your Mac stops the app, press **Open Anyway** and type your Mac's password.
+- Sign in to Discord, read its terms, and make the free application.
+
+Never give Claude your password, for your Mac or for Discord.
 
 ## What you need
 
-- A Mac.
-- The Discord app on that Mac. Discord in a browser can't show the card.
-- Claude Code on that Mac, in the Claude app or in Terminal.
-- A Discord account.
+- **A Mac with macOS 14 or later.** To check, open the Apple menu in the top left corner and choose **About This Mac**. Apple silicon and Intel Macs both work.
+- **Your Mac's password.** You type it once, when you open the app the first time.
+- **The Discord app on that Mac**, and a Discord account. Discord in a browser can't show the card.
+- **Claude Code on that Mac.** In the Claude app, it is the **Code** tab. If you use `claude` in a terminal, that works too.
 
-**What is Terminal?** It's an app on every Mac where you type what you want done. To open it, hold Command and press the space bar, type `Terminal`, and press Return. To use a command from this page, copy it, paste it into Terminal and press Return.
+## 1. Download
 
-## 1. Get Node.js
+1. Press **[Download Claude Presence for Mac](https://github.com/KitoCodes/claude-presence/releases/latest/download/Claude-Presence.dmg)**.
 
-Node.js is a free program that runs Claude Presence. You may already have it. Ask Terminal:
+   **You should see** a file called `Claude-Presence.dmg`, usually in your Downloads folder.
 
-```bash
-node --version
-```
+2. Open that file.
 
-**You should see** a number like `v24.1.0`. If the first part is 20 or more, go to step 2.
+   **You should see** a window that says "Drag Claude Presence into Applications". The orange icon is on the left and the **Applications** folder is on the right.
 
-If it says `command not found`, or the number is lower, download Node.js from [nodejs.org](https://nodejs.org) and open the file. When it's done, close Terminal, open it again, and ask once more.
+3. Drag the orange icon onto the **Applications** folder.
 
-## 2. Download Claude Presence
+   **You should see** Claude Presence when you open your Applications folder.
 
-```bash
-cd ~ && curl -fsSL https://github.com/KitoCodes/claude-presence/archive/refs/heads/main.tar.gz | tar xz
-```
+## 2. Open it the first time
 
-**You should see** nothing new, just a line waiting for your next command. That means it worked. There is now a folder called `claude-presence-main` in your home folder.
+Open **Claude Presence** from your Applications folder. Don't open it from the download's window.
 
-## 3. Make a name tag on Discord
+Your Mac will say "Claude Presence" was not opened. That's normal, and you only do this once for each version you download.
 
-Discord wants to know who is talking to it, so your card needs its own free ID.
+<table align="center">
+  <tr>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/open-1-dark.png"><img src="docs/open-1-light.png" width="250" alt="The message that Claude Presence was not opened, with Done marked"></picture></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/open-2-dark.png"><img src="docs/open-2-light.png" width="250" alt="Privacy and Security in System Settings, with Open Anyway marked"></picture></td>
+    <td align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/open-3-dark.png"><img src="docs/open-3-light.png" width="250" alt="The last question, with Open Anyway marked"></picture></td>
+  </tr>
+  <tr>
+    <td align="center"><b>1.</b> Press <b>Done</b>.</td>
+    <td align="center"><b>2.</b> Press <b>Open Anyway</b>.</td>
+    <td align="center"><b>3.</b> Press it once more.</td>
+  </tr>
+</table>
 
-1. Open the [Discord developer page](https://discord.com/developers/applications) and sign in.
+1. In the message, press **Done**. Don't press Move to Trash.
+
+   **You should see** the message go away. Claude Presence isn't open yet.
+
+2. Open the Apple menu, then **System Settings**, then **Privacy & Security**. Scroll down to **Security**.
+
+   **You should see** a line saying that "Claude Presence" was blocked, with an **Open Anyway** button. The button stays for about an hour after you tried to open the app.
+
+3. Press **Open Anyway**. Your Mac asks once more, so press **Open Anyway** again and enter your Mac's password.
+
+   **You should see** a window that says **Welcome to Claude Presence**.
+
+On macOS 14 it's shorter: in Applications, hold Control, click **Claude Presence**, choose **Open**, then press **Open** again.
+
+### Why does my Mac say this?
+
+Your Mac didn't find anything bad. It says this about every app that Apple hasn't checked. Apple only checks apps from makers who pay for its developer program, and this is a free hobby project.
+
+You don't have to take my word for it. All the code is [on GitHub](https://github.com/KitoCodes/claude-presence), and GitHub builds the download from it, [in the open](https://github.com/KitoCodes/claude-presence/actions/workflows/release.yml). You can also [build it yourself](#build-it-yourself).
+
+Only press **Open Anyway** for an app you trust, and leave your Mac's protection switched on.
+
+## 3. Set it up
+
+The welcome has four short pages. Press **Continue** to go on.
+
+### Your name
+
+Type the name your friends know you by. It has 1 to 40 letters. The picture shows how it looks on the card.
+
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/welcome-name-dark.png"><img src="docs/welcome-name-light.png" width="380" alt="The welcome asks for your name and shows it on the card"></picture>
+</p>
+
+### Your number from Discord
+
+Discord wants to know who is talking to it, so your card needs its own free number. Discord calls it an **Application ID**.
+
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/welcome-id-dark.png"><img src="docs/welcome-id-light.png" width="380" alt="The welcome shows the four steps to get the Application ID, with a place to paste it"></picture>
+</p>
+
+1. Press **Open Discord's Page**, and sign in.
 2. Press **New Application**.
 3. Give it a name, such as `My AI`. Discord refuses names with "Claude" in them. That's fine, because the card still says Claude.
 4. Read Discord's terms, tick the box if you agree, and press **Create**. Discord may ask you to show you're a person.
 5. Find **Application ID** and press **Copy**.
+6. Go back to the welcome, click in the box, and paste. To paste, hold Command and press V.
 
-**You should have** a long number, 17 to 20 digits. It's public, so it's safe to paste.
+**You should see** a long number, 17 to 20 digits, and **Continue** turns orange.
 
 > [!IMPORTANT]
-> Claude Presence never needs a token, a secret or your password. Don't give those to anyone.
+> The Application ID is public, so it's safe to paste. Claude Presence never needs a token, a secret or your password. Don't give those to anyone.
 
-## 4. Turn it on
+### The switch
 
-Go to the folder:
+Flip **Show my card on Discord**. If you want the card every day, also flip **Open when I log in**.
 
-```bash
-cd ~/claude-presence-main
-```
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/welcome-on-dark.png"><img src="docs/welcome-on-light.png" width="380" alt="The welcome says that your card is on"></picture>
+</p>
 
-Then use this command, with your own number and your own name:
+**You should see** the words **Your card is on**. If you see something else, the line under it says what to do. Then press **Done**.
 
-```bash
-./install.sh 123456789012345678 --name Ana
-```
-
-If your name has a space in it, put it in quotes, like `--name "Ana Lee"`.
-
-**You should see** `The card is on. Look at your Discord profile.` If you see something else, it tells you what to do next.
-
-## 5. See your card
+## 4. See your card
 
 1. Open Claude Code and ask it to do something.
 2. In the Discord app, click your own name at the bottom left.
@@ -88,7 +164,7 @@ If your name has a space in it, put it in quotes, like `--name "Ana Lee"`.
 
 ## Every day
 
-There is nothing to press. It starts when you log in to your Mac.
+There is nothing to press. Claude Presence sits in your menu bar, at the top of the screen, as a small window with a dot.
 
 | On the card | What it means |
 | --- | --- |
@@ -99,43 +175,80 @@ There is nothing to press. It starts when you log in to your Mac.
 
 Friends never see what you're working on. The card has no file names, project names, languages, commands or messages.
 
-To turn it off:
+| The small dot in the menu bar | What it means |
+| --- | --- |
+| **Full** | Your card is on. |
+| **A ring** | Friends see nothing right now. |
+| **An exclamation mark** | It needs you. Open the window to see why. |
 
-```bash
-cd ~/claude-presence-main && ./install.sh off
-```
+Click the icon in the menu bar to switch the card off or on, to open the window, or to quit. Closing the window doesn't quit. **Quit** takes your card away.
 
-To turn it back on, do step 4 again.
+### Change something
+
+Click the icon in the menu bar, then **Open Claude Presence**.
+
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/window-on-dark.png"><img src="docs/window-on-light.png" width="330" alt="The window, with a picture of your card, the switch and your settings"></picture>
+</p>
+
+- **Your name** and **Application ID**: type a new one. It's used about a second after you stop typing.
+- **Your own logo**: paste a link to a picture that starts with `https://`. Leave it empty for the usual one. The window always shows the usual one, because Claude Presence doesn't go online.
+- **Open when I log in**: your card is there every time you start your Mac.
+- **Light or dark**: changes this window, not your card.
 
 ## If something goes wrong
 
 | What you see | What to do |
 | --- | --- |
-| `Claude Presence needs Node.js 20 or later` | Do step 1, then open a new Terminal window. |
-| `no such file or directory` | You're in the wrong folder. Run `cd ~/claude-presence-main` first. If that fails too, do step 2 again. |
-| `Usage: ./install.sh ...` | The number is missing or isn't 17 to 20 digits, or an option is misspelled. Copy the command from step 4 again. |
-| `Discord doesn't know that number` | You copied a different number. Copy the **Application ID** from step 3. |
-| `Open the Discord app on this Mac` | Open it and wait a few seconds. |
-| `Open Claude Code` | Open it and wait a few seconds. |
-| It says the card is on, but you can't see it | In Discord's settings, turn on sharing your activity. Also check that you aren't set to Invisible. |
+| "Claude Presence" was not opened | This is normal the first time. Follow [step 2](#2-open-it-the-first-time). |
+| There is no **Open Anyway** button | It goes away after about an hour. Open Claude Presence from Applications again, press **Done**, and look again. |
+| "Move Claude Presence to Applications first" | You opened it from the download's window. Press **OK**, drag it onto the Applications folder, and open it from there. |
+| "Another Claude Presence is already open" | You have two copies. Press **Show the Other One** to find the other copy. Quit it and move it to the Trash. Your settings stay. |
+| No icon in the menu bar | A full menu bar or the notch can hide it. Open Claude Presence from Applications again, and the window opens. |
+| **Almost ready** | Your name or your number is missing. Fill them in. |
+| **Discord isn't open** | Open the Discord app on this Mac and wait a few seconds. |
+| **Discord doesn't know that number** | You copied a different number. Copy the **Application ID** again, as in [step 3](#your-number-from-discord). If the number is right, wait. It tries again every minute. |
+| **Discord isn't answering** | It keeps trying. If this stays, quit Discord and open it again. |
+| **Discord didn't take the card** | Check the link under **Your own logo**, or clear it. Then switch the card off and on. |
+| **Claude Code isn't open** | Open it and wait a few seconds. A terminal chat that has been quiet for an hour counts as closed. |
+| **I can't see what Claude is doing** | It keeps trying. If this stays, quit Claude Presence and open it again. |
+| **Your card is on**, but you can't see it | In Discord's settings, turn on sharing your activity. Also check that you aren't set to Invisible. |
 | It always says Claude is waiting | It only sees Claude Code on this Mac. Normal Claude chats, and chats on the web or your phone, don't count as working. |
-| It stopped after you updated Node.js | Do step 4 again, so it finds the new one. |
+| You see two cards | The old helper is still on. [Turn it off](README.md#if-you-used-the-old-version). |
+| **Open when I log in** doesn't stay on | Open **System Settings**, then **General**, then **Login Items**, and allow Claude Presence. |
 
-Still stuck? Look at the last lines of its diary:
-
-```bash
-tail ~/Library/Logs/claude-presence.log
-```
-
-Then [ask for help](https://github.com/KitoCodes/claude-presence/issues) and paste those lines.
-
-## Change it later
-
-To change your name, run the command from step 4 again with the new one.
+Still stuck? [Ask for help](https://github.com/KitoCodes/claude-presence/issues/new/choose). Write down the big words in the window and the sentence under them.
 
 ## Get a newer version
 
-Do step 2 again, then step 4. You keep the same number.
+1. Click the icon in the menu bar and press **Quit**.
+2. [Download it again](https://github.com/KitoCodes/claude-presence/releases/latest/download/Claude-Presence.dmg) and open the file.
+3. Drag the orange icon onto **Applications** and choose **Replace**.
+4. Open it from Applications. Your Mac stops each new version once, so follow [step 2](#2-open-it-the-first-time) again.
+
+**You should see** your old name and number. They stay.
+
+## If you used the old version
+
+Before the app, you turned Claude Presence on in Terminal with `install.sh`. Turn that helper off, or you get two cards. You can keep your number. [The main page has the lines to copy](README.md#if-you-used-the-old-version).
+
+You don't need Node.js for Claude Presence any more.
+
+## Build it yourself
+
+You can skip this part. It is for people who want to make the app from the code. You need Apple's Command Line Tools with Swift 6.
+
+If you have the downloaded Claude Presence, quit it and move it to the Trash first. Then open Terminal and run these one at a time.
+
+```bash
+git clone https://github.com/KitoCodes/claude-presence.git
+```
+
+```bash
+claude-presence/mac/build.sh install
+```
+
+**You should see** "Installed in ~/Applications". That is the Applications folder inside your home folder. Open **Claude Presence** from there. Your Mac doesn't stop an app you built yourself.
 
 ## Remove it
 

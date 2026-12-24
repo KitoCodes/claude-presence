@@ -35,31 +35,25 @@ The pictures are drawings of the card. Discord's own card looks a little differe
 
 ## Install
 
-You need a Mac, the Discord app, Claude Code, and [Node.js](https://nodejs.org) 20 or later. It takes about five minutes.
+<p align="center">
+  <a href="https://github.com/KitoCodes/claude-presence/releases/latest/download/Claude-Presence.dmg"><b>Download Claude Presence for Mac</b></a>
+</p>
 
-**New to this? Follow the [step-by-step tutorial](TUTORIAL.md).** It explains every click, and what to do if something goes wrong.
+You need a Mac with macOS 14 or later, the Discord app, and Claude Code. It takes about five minutes. **On Windows?** [Follow the Windows guide](docs/windows.md).
+
+**New to this?** [Let Claude do it](TUTORIAL.md#let-claude-do-it), or follow the [step-by-step tutorial](TUTORIAL.md). It explains every click, with pictures.
 
 The short version:
 
-1. Make a free app on the [Discord developer page](https://discord.com/developers/applications) and copy its **Application ID**. Discord refuses names with "Claude" in them, so call it something like `My AI`.
-2. Download Claude Presence:
+1. Open the file you downloaded and drag Claude Presence onto the **Applications** folder.
+2. Open it from there. Your Mac stops it the first time, and that's expected. [The tutorial shows what to press](TUTORIAL.md#2-open-it-the-first-time).
+3. Follow the welcome. It asks for your name and a free number from Discord, and shows you where to get it.
 
-```bash
-cd ~ && curl -fsSL https://github.com/KitoCodes/claude-presence/archive/refs/heads/main.tar.gz | tar xz
-```
+Did you use the old version, the one you turned on with `install.sh`? [Turn that one off first](#if-you-used-the-old-version).
 
-3. Turn it on, with your own ID and name:
-
-```bash
-cd ~/claude-presence-main && ./install.sh 123456789012345678 --name Ana
-```
-
-| Option | What it does |
-| --- | --- |
-| `--name Ana` | Puts your name on the card. |
-| `--logo https://...` | Uses your own picture on the card. |
-
-To change something later, run it again. It also starts every time you log in.
+<p align="center">
+  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/window-on-dark.png"><img src="docs/window-on-light.png" width="330" alt="The window: a picture of your card, what is happening right now, the switch, your name, your Application ID, your own logo, open at login, and light or dark"></picture>
+</p>
 
 ## What friends see
 
@@ -78,16 +72,13 @@ The card never says what you're working on. It has no file names, project names,
 > Claude Presence only looks at Claude's files. It never changes them.
 
 - It checks every 5 seconds.
+- It lives in your menu bar. Closing the window leaves it there. **Quit** takes your card away.
 - Friends see nothing if you're invisible, or if sharing your activity is off in Discord's settings.
 - The Discord app must be open on the same Mac. Discord in a browser can't show the card.
 - It sees Claude Code on this Mac. A normal Claude chat shows as waiting, and chats on the web or your phone don't show.
-- Discord loads the card's picture from this repository.
+- Discord loads the card's picture from this repository, or from your own link if you give one.
 
-If the card doesn't show up, read its log:
-
-```bash
-tail ~/Library/Logs/claude-presence.log
-```
+If the card doesn't show up, open the window. It says what is wrong and what to do.
 
 ## How it knows
 
@@ -98,33 +89,59 @@ Claude Code keeps one small file per running session in `~/.claude/sessions`. Cl
 
 ## For developers
 
+The Mac app is in `mac/`. It needs Apple's Command Line Tools with Swift 6, and nothing else.
+
 ```bash
-node --test
+mac/build.sh test
 ```
 
 ```bash
-Tools/pictures.sh
+mac/build.sh pictures
 ```
 
-The first runs the tests. The second redraws every picture in `docs/`. [DESIGN.md](DESIGN.md) holds the design brief.
+The first runs the tests, builds the app and tries it with a pretend Discord. The second redraws every picture. [DESIGN.md](DESIGN.md) holds the design brief, and [CONTRIBUTING.md](CONTRIBUTING.md) explains how to make a release.
 
 ## Remove it
 
-This turns the card off and keeps it off:
+1. Open the window and switch off **Open when I log in**.
+2. Press **Quit**.
+3. Move Claude Presence from Applications to the Trash.
+
+Your name, number and other choices stay in a small settings file. To delete that too, run this in Terminal:
 
 ```bash
-cd ~/claude-presence-main && ./install.sh off
+defaults delete ge.kito.claude-presence.app
 ```
 
-Then these delete what it left behind. You can also move the `claude-presence-main` folder to the Trash:
+You can also delete your free application on the [Discord developer page](https://discord.com/developers/applications).
+
+## If you used the old version
+
+Before the app, Claude Presence was a small helper that you turned on with `install.sh`. It needed Node.js. If you leave it on, you get two cards.
+
+First write down your number, because the app asks for it. This shows it. It's the long one:
+
+```bash
+grep -Eo '[0-9]{17,20}' ~/Library/LaunchAgents/ge.kito.claude-presence.plist
+```
+
+Then turn the helper off:
+
+```bash
+launchctl bootout gui/$UID/ge.kito.claude-presence
+```
+
+If it says `No such process`, it was already off. Then delete what it left behind:
+
+```bash
+rm ~/Library/LaunchAgents/ge.kito.claude-presence.plist ~/Library/Logs/claude-presence.log
+```
 
 ```bash
 rm -r ~/"Library/Application Support/Claude Presence"
 ```
 
-```bash
-rm ~/Library/LaunchAgents/ge.kito.claude-presence.plist ~/Library/Logs/claude-presence.log
-```
+You can also move the `claude-presence-main` folder to the Trash. The app keeps its settings somewhere else, so none of this touches them.
 
 ## Help out
 
